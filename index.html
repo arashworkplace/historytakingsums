@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه تمرین شرح‌حال‌گیری بالینی | دانشگاه علوم پزشکی شیراز (SUMS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f0fdfa 52%, #f8fafc 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      padding-bottom: 56px;
+    }
+    .ltr-term {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 600;
+    }
+    .hospital-bg {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(13, 148, 136, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.07) 0%, transparent 42%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 213, 225, 0.75);
+    }
+    .vital-monitor {
+      background: linear-gradient(180deg, #09111e 0%, #101d31 100%);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      35% { transform: scale(1.22); opacity: 0.9; }
+      65% { transform: scale(0.95); opacity: 0.75; }
+    }
+    .animate-pulse-beat {
+      animation: pulseBeat 1.2s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="hospital-bg selection:bg-teal-200 selection:text-teal-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Main App Container -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- API Settings Modal -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-l from-slate-800 to-teal-800 text-white px-5 py-4 flex items-center justify-between">
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <span>⚙️</span>
+          <span>تنظیمات کلید API هوش مصنوعی</span>
+        </h2>
+        <button onclick="closeApiModal()" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-6">
+        <p class="text-slate-600 text-xs">
+          در محیط پیش‌نمایش جمینای نیازی به وارد کردن کلید نیست و سامانه به‌صورت خودکار کار می‌کند. اما اگر این فایل را روی <strong>GitHub Pages</strong> یا هاست شخصی خود قرار دادید، می‌توانید کلید رایگان <span class="ltr-term text-teal-700">Gemini API Key</span> خود را اینجا وارد کنید (فقط در مرورگر خودتان ذخیره می‌شود).
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">کلید اختصاصی (اختیاری)</label>
+          <input id="custom-api-key-input" type="password" placeholder="AIzaSy..." class="ltr-term w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none text-xs" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button onclick="clearCustomApiKey()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">حذف کلید</button>
+          <button onclick="saveCustomApiKey()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">ذخیره تنظیمات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pocket Reference Modal (پمفلت جیبی SUMS) -->
+  <div id="pamphlet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden border border-teal-100">
+      <div class="bg-gradient-to-l from-teal-700 to-sky-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+            <span>📘</span>
+            <span>پمفلت جیبی شرح‌حال‌گیری بالینی</span>
+            <span class="ltr-term text-xs bg-white/20 px-2 py-0.5 rounded-full">SUMS Clinical Skills Lab</span>
+          </h2>
+          <p class="text-xs text-teal-100 mt-0.5">منطبق بر راهنمای دانشگاه علوم پزشکی شیراز و رفرنس‌های Bates، Swartz و Mosby</p>
+        </div>
+        <button onclick="closePamphlet()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-white font-bold text-sm">✕ بستن</button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-5 text-sm leading-7 text-slate-700">
+        <!-- Section 1 -->
+        <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-4">
+          <h3 class="font-bold text-teal-900 text-base mb-2 flex items-center gap-2">
+            <span>۱. شروع مصاحبه و ایجاد ارتباط (۵ گام)</span>
+            <span class="ltr-term text-xs text-teal-700 bg-teal-100 px-2 py-0.5 rounded-lg">Setting the Stage</span>
+          </h3>
+          <ul class="list-disc list-inside space-y-1 text-slate-700 text-xs sm:text-sm">
+            <li><strong>خوش‌آمدگویی و معرفی کامل:</strong> نام خود، نقشتان (دانشجوی پزشکی) و هدف مصاحبه را بیان کنید.</li>
+            <li><strong>خطاب محترمانه:</strong> بیمار را با نام رسمی صدا بزنید.</li>
+            <li><strong>حریم خصوصی و آمادگی:</strong> از راحتی بیمار، حفظ حریم خصوصی و رفع موانع ارتباطی مطمئن شوید.</li>
+            <li><strong>۶ مهارت کلیدی مصاحبه:</strong> سکوت به‌جا (Silence)، تشویق غیرکلامی، عبارات خنثی، بازتاب (Reflection)، شفاف‌سازی (Clarification) و جمع‌بندی (Summarization).</li>
+          </ul>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4">
+          <h3 class="font-bold text-sky-900 text-base mb-2 flex items-center gap-2">
+            <span>۲. هنر پرسشگری و قانون T</span>
+            <span class="ltr-term text-xs text-sky-700 bg-sky-100 px-2 py-0.5 rounded-lg">Open → Closed & T-Rule</span>
+          </h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-sky-100">
+              <div class="font-bold text-sky-800 mb-1 text-xs sm:text-sm">سوالات باز (Open-ended) در ابتدا</div>
+              <p class="text-xs leading-6">مصاحبه را با سوال کلی شروع کنید (مثلاً: «چه مشکلی باعث شده امروز تشریف بیارید؟») تا بیمار با کلمات خودش شرح دهد. اگر اصطلاح مبهم یا پزشکی گفت (مثل «معده‌م عصبیه»)، شفاف‌سازی (Clarification) کنید.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-100">
+              <div class="font-bold text-sky-800 mb-1 text-xs sm:text-sm">سوالات بسته (Closed / Guided) + قانون T</div>
+              <p class="text-xs leading-6">پس از شنیدن داستان بیمار، سوالات هدفمند و چندانتخابی بپرسید. <strong>قانون T:</strong> هر علامتی منفی بود سریع رد شوید (خط افقی T)، اما هر علامت مثبتی پیدا شد تا انتها واکاوی کنید (خط عمودی T)!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: OLDCARTS -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+          <h3 class="font-bold text-amber-900 text-base mb-2 flex items-center gap-2">
+            <span>۳. رمز طلایی Present Illness</span>
+            <span class="ltr-term text-xs text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg">OLDCARTS</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">O - Onset:</span> شروع ناگهانی یا تدریجی؟ دقیقاً از کی؟</div>
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">L - Location:</span> محل دقیق علامت کجاست؟</div>
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">D - Duration:</span> هر بار چقدر طول می‌کشد؟</div>
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">C - Character:</span> کیفیت درد/علامت (فشارنده، سوزشی، ضربان‌دار...)</div>
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">A - Aggravating / Associated:</span> عوامل تشدیدکننده و علائم همراه</div>
+            <div class="bg-white p-2.5 rounded-xl border border-amber-100"><span class="ltr-term text-amber-700 font-bold">R - Relieving / Radiation:</span> عوامل تسکین‌دهنده و انتشار درد</div>
+        <!-- Section 5: SUMS Structure -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <h3 class="font-bold text-slate-800 text-base mb-2">۵. ساختار برگه رسمی شرح‌حال دانشگاه علوم پزشکی شیراز</h3>
+          <p class="text-xs leading-6 text-slate-600">
+            <span class="ltr-term text-teal-800">ID & CC</span> ←
+            <span class="ltr-term text-teal-800">SOH & Reliability</span> ←
+            <span class="ltr-term text-teal-800">PI (OLDCARTS + Chronology)</span> ←
+            <span class="ltr-term text-teal-800">P. Hx & H. Ad</span> ←
+            <span class="ltr-term text-teal-800">D. Hx & Addiction</span> ←
+            <span class="ltr-term text-teal-800">Allergy</span> ←
+            <span class="ltr-term text-teal-800">F. Hx</span> ←
+            <span class="ltr-term text-teal-800">P&S Hx</span> ←
+            <span class="ltr-term text-teal-800">ROS</span> ←
+            ارائه شفاهی ۳۰ ثانیه‌ای به استاد
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connection Settings Modal (تنظیمات اتصال) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-teal-100">
+      <div class="bg-gradient-to-l from-slate-800 to-teal-800 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
+          <span>⚙️</span>
+          <span>تنظیمات اتصال هوشمند</span>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-white text-xs font-bold">✕ بستن</button>
+      </div>
+      <div id="settings-modal-body" class="p-5 space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Fixed Subtle Footer -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-md border-t border-slate-200/80 py-2.5 px-4 text-center text-xs sm:text-sm text-slate-600 shadow-sm">
+    <span>تهیه شده با ❤️ توسط </span>
+    <span class="ltr-term font-bold text-teal-700">Arash Khaef</span>
+  </footer>
+    async function saveProfileToCloud(profile) {
+      // همیشه در localStorage مرورگر هم ذخیره شود تا روی GitHub Pages و آفلاین همیشه کار کند
+      try {
+        localStorage.setItem(`sums_profile_${profile.saveCode}`, JSON.stringify(profile));
+        localStorage.setItem('sums_last_code', profile.saveCode);
+      } catch (e) {}
+
+      if (!firebaseReady || !db || !auth?.currentUser || !profile?.saveCode) return true;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sums_students', profile.saveCode);
+        await setDoc(ref, {
+          ...profile,
+          updatedAt: new Date().toISOString()
+        });
+        return true;
+      } catch (err) {
+        console.warn("Could not save profile to cloud:", err);
+        return false;
+      }
+    }
+
+    async function loadProfileFromCloud(saveCode) {
+      const code = saveCode.toUpperCase();
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'sums_students', code);
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            return snap.data();
+          }
+        } catch (err) {
+          console.warn("Could not load profile from cloud:", err);
+        }
+      }
+      // بازیابی از localStorage (مناسب برای GitHub Pages)
+      try {
+        const local = localStorage.getItem(`sums_profile_${code}`);
+        if (local) return JSON.parse(local);
+      } catch (e) {}
+      return null;
+    }
+
+    // =========================================================================
+    // 2. GEMINI API & GOOGLE APPS SCRIPT PROXY HELPER (CORS-Safe + Backoff)
+    // =========================================================================
+    const DEFAULT_PROXY_URL = "https://script.google.com/macros/s/AKfycbyq16MXA3Qn1yOejiw81-T8__O8tSaK4a_7KK2HpG_PaxLssUTK47jrnRnUAU9bhiwsIw/exec";
+
+    function getConnectionConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('sums_conn_config') || 'null');
+        if (saved && saved.mode) return saved;
+      } catch (e) {}
+      return { mode: 'default_proxy', customProxyUrl: '', directApiKey: '' };
+    }
+
+    function saveConnectionConfig(cfg) {
+      try {
+        localStorage.setItem('sums_conn_config', JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    // تضمین تناوب دقیق نقش‌ها (user و model) و شروع با user برای جلوگیری از خطای جمینای
+    function sanitizeGeminiContents(rawContents) {
+      const merged = [];
+      for (const item of rawContents) {
+        if (!item?.parts?.[0]?.text) continue;
+        if (merged.length > 0 && merged[merged.length - 1].role === item.role) {
+          merged[merged.length - 1].parts[0].text += "\n" + item.parts[0].text;
+        } else {
+          merged.push({
+            role: item.role,
+            parts: [{ text: item.parts[0].text }]
+          });
+        }
+      }
+      if (merged.length === 0 || merged[0].role !== 'user') {
+        merged.unshift({
+          role: 'user',
+          parts: [{ text: '(دانشجوی پزشکی وارد اتاق معاینه شد)' }]
+        });
+      }
+      return merged;
+    }
+
+    async function callGeminiAPI(payload, maxRetries = 3) {
+      const cfg = getConnectionConfig();
+      const safePayload = {
+        ...payload,
+        contents: sanitizeGeminiContents(payload.contents || [])
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          let response;
+          if (cfg.mode === 'direct_key' && cfg.directApiKey.trim()) {
+            const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.directApiKey.trim())}`;
+            response = await fetch(directUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(safePayload)
+            });
+          } else {
+            const proxyUrl = (cfg.mode === 'custom_proxy' && cfg.customProxyUrl.trim())
+              ? cfg.customProxyUrl.trim()
+              : DEFAULT_PROXY_URL;
+
+            // CRITICAL CORS REQUIREMENT for Google Apps Script:
+            // استفاده از text/plain;charset=utf-8 و redirect: follow برای جلوگیری از خطای CORS Preflight
+            response = await fetch(proxyUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(safePayload),
+              redirect: 'follow'
+            });
+          }
+
+          if (!response.ok) {
+            if (response.status === 429 || response.status >= 500) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            const errText = await response.text().catch(() => '');
+            throw new Error(errText || `HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (data?.error) {
+            throw new Error(data.error.message || 'API Error');
+          }
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response from Gemini");
+          return text;
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES & PERSIAN NUMERALS
+    // =========================================================================
+    // 1. GEMINI API CONFIGURATION & ROBUST CALLER
+    // =========================================================================
+    // 4. SVG AVATAR GENERATORS (High-Craft Editorial Hospital Vector Art)
+    // =========================================================================
+    function getStudentSVG({ name = 'دانشجو', gender = 'male', glasses = false, stethColor = '#18181b', hijabColor = '#0284c7' }, sizeClass = 'w-28 h-28') {
+      const displayName = name.trim() ? `دکتر ${name.trim()}` : 'دکتر ...';
+      const shortBadge = displayName.length > 14 ? displayName.slice(0, 13) + '…' : displayName;
+      const isFemale = gender === 'female';
+      const isBlackSteth = stethColor === '#18181b';
+      const stethHighlight = isBlackSteth ? '#52525b' : 'rgba(255,255,255,0.35)';
+      const uid = 'stu_' + Math.random().toString(36).slice(2, 7);
+
+      return `
+        <svg viewBox="0 0 200 210" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="55%" stop-color="#ccfbf1"/>
+              <stop offset="100%" stop-color="#f0f9ff"/>
+            </linearGradient>
+            <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffebd9"/>
+              <stop offset="100%" stop-color="#f7cba8"/>
+            </linearGradient>
+            <linearGradient id="${uid}_coat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+            <linearGradient id="${uid}_metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <clipPath id="${uid}_clip">
+              <circle cx="100" cy="105" r="92"/>
+            </clipPath>
+          </defs>
+
+          <!-- Circular Frame with Soft Hospital Backdrop -->
+          <circle cx="100" cy="105" r="92" fill="url(#${uid}_bg)" stroke="#99f6e4" stroke-width="3.5"/>
+          <g clip-path="url(#${uid}_clip)">
+            <!-- Subtle Hospital Clinic Curtain & Cross -->
+            <rect x="14" y="18" width="28" height="175" fill="#bae6fd" opacity="0.28"/>
+            <rect x="48" y="18" width="12" height="175" fill="#bae6fd" opacity="0.18"/>
+            <g opacity="0.14" fill="#0d9488">
+              <rect x="150" y="34" width="18" height="6" rx="2"/>
+              <rect x="156" y="28" width="6" height="18" rx="2"/>
+            </g>
+
+            <!-- Shoulders & Crisp White Lab Coat -->
+            <path d="M24 202 C28 148, 56 134, 100 134 C144 134, 172 148, 176 202 Z" fill="url(#${uid}_coat)" stroke="#cbd5e1" stroke-width="2.5"/>
+            <!-- Scrubs Shirt underneath -->
+            <path d="M80 134 L100 174 L120 134 Z" fill="#0f766e"/>
+            <path d="M84 134 L100 166 L116 134 Z" fill="#14b8a6" opacity="0.35"/>
+            <!-- Coat Collar & Lapels -->
+            <path d="M80 134 L64 162 L85 166 L76 174 L98 182 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+            <path d="M120 134 L136 162 L115 166 L124 174 L102 182 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+
+            <!-- Pocket & Medical Pen (Left Side) -->
+            <path d="M44 174 H72 V194 C72 197 70 199 67 199 H49 C46 199 44 197 44 194 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+            <rect x="52" y="164" width="4" height="14" rx="1.5" fill="#0284c7"/>
+            <rect x="59" y="166" width="3.5" height="12" rx="1.5" fill="#e11d48"/>
+
+            <!-- Detailed Stethoscope (Supports Glossy Black + Metallic Chrome) -->
+            <path d="M74 137 C68 158, 72 175, 83 184" fill="none" stroke="${stethColor}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M74 137 C68 158, 72 175, 83 184" fill="none" stroke="${stethHighlight}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 8"/>
+            <path d="M126 137 C132 158, 128 175, 117 184" fill="none" stroke="${stethColor}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M126 137 C132 158, 128 175, 117 184" fill="none" stroke="${stethHighlight}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 8"/>
+            <!-- Metallic Chestpiece -->
+            <circle cx="83" cy="186" r="8.5" fill="url(#${uid}_metal)" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="83" cy="186" r="4.5" fill="#e2e8f0"/>
+            <!-- Chrome Earpiece Tips -->
+            <circle cx="117" cy="185" r="3.5" fill="url(#${uid}_metal)"/>
+
+            <!-- Hospital ID Name Badge on Coat -->
+            <g transform="translate(110, 158)">
+              <rect x="0" y="0" width="58" height="24" rx="5" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+              <path d="M0 5 C0 2.2 2.2 0 5 0 H53 C55.8 0 58 2.2 58 5 V8 H0 Z" fill="#0d9488"/>
+              <circle cx="29" cy="4" r="1.5" fill="#ccfbf1"/>
+              <text x="29" y="18.5" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0f172a" font-family="Vazirmatn, sans-serif">${shortBadge}</text>
+            </g>
+
+            <!-- Neck with Soft Shadow -->
+            <rect x="88" y="112" width="24" height="26" rx="10" fill="url(#${uid}_skin)"/>
+            <path d="M88 122 Q100 130 112 122" fill="#e2a882" opacity="0.45"/>
+
+            ${isFemale ? `
+              <!-- Modern Neat Maghnaeh / Hijab -->
+              <path d="M52 90 C52 40, 148 40, 148 90 C148 124, 138 140, 126 144 L74 144 C62 140, 52 124, 52 90 Z" fill="${hijabColor}" stroke="rgba(15,23,42,0.18)" stroke-width="2"/>
+              <path d="M62 128 Q100 144 138 128" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+              <!-- Face -->
+              <ellipse cx="100" cy="88" rx="31" ry="36" fill="url(#${uid}_skin)"/>
+              <!-- Soft Inner Scarf Rim -->
+              <path d="M69 86 C69 55, 131 55, 131 86" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            ` : `
+              <!-- Ears -->
+              <circle cx="65" cy="88" r="6.5" fill="#f7cba8"/>
+              <circle cx="135" cy="88" r="6.5" fill="#f7cba8"/>
+              <!-- Face -->
+              <ellipse cx="100" cy="88" rx="33" ry="38" fill="url(#${uid}_skin)"/>
+              <!-- Styled Hair with Highlight -->
+              <path d="M65 80 C64 46, 136 44, 135 80 C128 63, 114 58, 100 60 C84 58, 72 64, 65 80 Z" fill="#1e293b"/>
+              <path d="M76 58 Q96 48 118 56" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+            `}
+
+            <!-- Expressive Eyes with Iris & Catchlights -->
+            <g>
+              <ellipse cx="86" cy="86" rx="4.5" ry="5" fill="#0f172a"/>
+              <circle cx="87.5" cy="84.5" r="1.6" fill="#ffffff"/>
+              <circle cx="84.8" cy="87.8" r="0.8" fill="#ffffff" opacity="0.7"/>
+
+              <ellipse cx="114" cy="86" rx="4.5" ry="5" fill="#0f172a"/>
+              <circle cx="115.5" cy="84.5" r="1.6" fill="#ffffff"/>
+              <circle cx="112.8" cy="87.8" r="0.8" fill="#ffffff" opacity="0.7"/>
+            </g>
+
+            <!-- Eyebrows -->
+            <path d="M79 76 Q86 72 93 76" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M107 76 Q114 72 121 76" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Nose & Gentle Cheek Blush -->
+            <path d="M100 88 Q102 95 98 97" fill="none" stroke="#d49a73" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="77" cy="96" rx="5.5" ry="3" fill="#fb7185" opacity="0.35"/>
+            <ellipse cx="123" cy="96" rx="5.5" ry="3" fill="#fb7185" opacity="0.35"/>
+
+            <!-- Warm Confident Smile -->
+            <path d="M89 103 Q100 112 111 103" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+
+            ${glasses ? `
+              <!-- Stylish Medical Glasses -->
+              <g stroke="#1e293b" stroke-width="2.3" fill="rgba(255,255,255,0.22)">
+                <rect x="74" y="78" width="22" height="16" rx="6"/>
+                <rect x="104" y="78" width="22" height="16" rx="6"/>
+                <line x1="96" y1="86" x2="104" y2="86"/>
+                <line x1="77" y1="81" x2="82" y2="81" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+                <line x1="107" y1="81" x2="112" y2="81" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+              </g>
+            ` : ''}
+          </g>
+        </svg>
+      `;
+    }
+
+    function getPatientSVG(id, sizeClass = 'w-24 h-24') {
+      const uid = 'pt_' + id + '_' + Math.random().toString(36).slice(2, 6);
+      const svgs = {
+        kazem: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef3c7"/>
+                <stop offset="100%" stop-color="#fde68a"/>
+              </linearGradient>
+              <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde0c5"/>
+                <stop offset="100%" stop-color="#eeb892"/>
+              </linearGradient>
+              <clipPath id="${uid}_clip"><circle cx="90" cy="90" r="84"/></clipPath>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#${uid}_bg)" stroke="#fcd34d" stroke-width="3"/>
+            <g clip-path="url(#${uid}_clip)">
+              <!-- Hospital Bed Headboard Backdrop -->
+              <rect x="20" y="96" width="140" height="84" rx="14" fill="#cbd5e1" opacity="0.45"/>
+              <rect x="28" y="104" width="124" height="76" rx="10" fill="#f8fafc" opacity="0.55"/>
+              <!-- Shirt & Traditional Vest -->
+              <path d="M26 176 C30 134, 56 122, 90 122 C124 122, 150 134, 154 176 Z" fill="#334155"/>
+              <path d="M68 122 L90 156 L112 122 Z" fill="#f8fafc"/>
+              <path d="M74 122 L90 144 L106 122" fill="none" stroke="#94a3b8" stroke-width="2"/>
+              <!-- Neck & Face -->
+              <rect x="78" y="102" width="24" height="22" rx="8" fill="url(#${uid}_skin)"/>
+              <circle cx="57" cy="80" r="7" fill="#eeb892"/>
+              <circle cx="123" cy="80" r="7" fill="#eeb892"/>
+              <ellipse cx="90" cy="80" rx="32" ry="36" fill="url(#${uid}_skin)"/>
+              <!-- Silver Hair on Sides -->
+              <path d="M56 76 C54 52, 68 46, 74 58 C68 62, 64 70, 62 78 Z" fill="#cbd5e1"/>
+              <path d="M124 76 C126 52, 112 46, 106 58 C112 62, 116 70, 118 78 Z" fill="#cbd5e1"/>
+              <!-- Kind Wrinkled Eyes & Glasses -->
+              <rect x="67" y="70" width="20" height="14" rx="5" fill="rgba(255,255,255,0.35)" stroke="#334155" stroke-width="2"/>
+              <rect x="93" y="70" width="20" height="14" rx="5" fill="rgba(255,255,255,0.35)" stroke="#334155" stroke-width="2"/>
+              <line x1="87" y1="77" x2="93" y2="77" stroke="#334155" stroke-width="2"/>
+              <circle cx="77" cy="77" r="3.2" fill="#1e293b"/>
+              <circle cx="78.2" cy="76" r="1.1" fill="#ffffff"/>
+              <circle cx="103" cy="77" r="3.2" fill="#1e293b"/>
+              <circle cx="104.2" cy="76" r="1.1" fill="#ffffff"/>
+              <path d="M70 65 Q77 62 84 65" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M96 65 Q103 62 110 65" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Neat Silver Mustache & Warm Expression -->
+              <path d="M74 95 Q90 88 106 95 Q100 102 90 98 Q80 102 74 95 Z" fill="#94a3b8"/>
+              <path d="M83 104 Q90 101 97 104" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+              <!-- Hand Holding Tasbih Beads near Chest -->
+              <circle cx="114" cy="148" r="10" fill="url(#${uid}_skin)" stroke="#d49a73" stroke-width="1.4"/>
+              <g fill="#0d9488">
+                <circle cx="122" cy="156" r="3"/><circle cx="126" cy="162" r="3"/><circle cx="123" cy="169" r="3"/><circle cx="116" cy="171" r="3"/>
+              </g>
+            </g>
+          </svg>`,
+        sara: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fce7f3"/>
+                <stop offset="100%" stop-color="#ede9fe"/>
+              </linearGradient>
+              <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffebd9"/>
+                <stop offset="100%" stop-color="#f7cba8"/>
+              </linearGradient>
+              <clipPath id="${uid}_clip"><circle cx="90" cy="90" r="84"/></clipPath>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#${uid}_bg)" stroke="#f9a8d4" stroke-width="3"/>
+            <g clip-path="url(#${uid}_clip)">
+              <!-- Modern Coat -->
+              <path d="M26 176 C30 134, 56 122, 90 122 C124 122, 150 134, 154 176 Z" fill="#6d28d9"/>
+              <!-- Modern Shawl -->
+              <path d="M48 82 C48 38, 132 38, 132 82 C132 116, 122 132, 112 134 L68 134 C58 132, 48 116, 48 82 Z" fill="#db2777"/>
+              <ellipse cx="90" cy="82" rx="29" ry="34" fill="url(#${uid}_skin)"/>
+              <!-- Furrowed Worried Eyebrows -->
+              <path d="M71 71 Q78 65 84 69" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M96 69 Q102 65 109 71" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+              <!-- Expressive Nervous Eyes -->
+              <ellipse cx="78" cy="79" rx="4" ry="4.5" fill="#0f172a"/>
+              <circle cx="79.3" cy="77.5" r="1.4" fill="#ffffff"/>
+              <ellipse cx="102" cy="79" rx="4" ry="4.5" fill="#0f172a"/>
+              <circle cx="103.3" cy="77.5" r="1.4" fill="#ffffff"/>
+              <!-- Anxious Mouth & Sweat Drop -->
+              <path d="M82 97 Q90 92 98 97" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M113 66 C113 66, 118 73, 113 76 C108 73, 113 66, 113 66 Z" fill="#38bdf8"/>
+              <!-- Glowing Smartphone in Hand -->
+              <g transform="translate(116, 126) rotate(10)">
+                <rect x="0" y="0" width="26" height="40" rx="5" fill="#1e293b"/>
+                <rect x="3" y="4" width="20" height="30" rx="3" fill="#e0f2fe"/>
+                <circle cx="13" cy="16" r="4" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+                <line x1="16" y1="19" x2="19" y2="22" stroke="#0284c7" stroke-width="1.5"/>
+              </g>
+            </g>
+          </svg>`,
+        arsham: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dcfce7"/>
+                <stop offset="100%" stop-color="#cffafe"/>
+              </linearGradient>
+              <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffebd9"/>
+                <stop offset="100%" stop-color="#f7cba8"/>
+              </linearGradient>
+              <clipPath id="${uid}_clip"><circle cx="90" cy="90" r="84"/></clipPath>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#${uid}_bg)" stroke="#86efac" stroke-width="3"/>
+            <g clip-path="url(#${uid}_clip)">
+              <!-- Caring Mother (Back Right) -->
+              <path d="M80 72 C80 38, 144 38, 144 72 C144 100, 136 114, 128 116 L96 116 C88 114, 80 100, 80 72 Z" fill="#0d9488"/>
+              <path d="M76 174 C78 130, 94 116, 114 116 C134 116, 150 130, 152 174 Z" fill="#14b8a6"/>
+              <ellipse cx="112" cy="72" rx="22" ry="26" fill="url(#${uid}_skin)"/>
+              <circle cx="104" cy="70" r="2.8" fill="#0f172a"/><circle cx="105" cy="69" r="1" fill="#fff"/>
+              <circle cx="120" cy="70" r="2.8" fill="#0f172a"/><circle cx="121" cy="69" r="1" fill="#fff"/>
+              <path d="M106 84 Q112 81 118 84" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Cute Little Boy Arsham (Front Left) -->
+              <path d="M24 176 C26 140, 44 128, 68 128 C92 128, 108 140, 110 176 Z" fill="#f59e0b"/>
+              <!-- Playful Shirt Stripes -->
+              <path d="M36 146 H100 M32 158 H104" stroke="#fef3c7" stroke-width="4" opacity="0.8"/>
+              <ellipse cx="68" cy="102" rx="25" ry="27" fill="url(#${uid}_skin)"/>
+              <path d="M43 96 C45 72, 91 72, 93 96 C84 84, 52 84, 43 96 Z" fill="#451a03"/>
+              <circle cx="59" cy="101" r="3.2" fill="#0f172a"/><circle cx="60" cy="100" r="1.1" fill="#fff"/>
+              <circle cx="77" cy="101" r="3.2" fill="#0f172a"/><circle cx="78" cy="100" r="1.1" fill="#fff"/>
+              <!-- Rosy Fever Cheeks -->
+              <ellipse cx="52" cy="109" rx="5" ry="3" fill="#f43f5e" opacity="0.5"/>
+              <ellipse cx="84" cy="109" rx="5" ry="3" fill="#f43f5e" opacity="0.5"/>
+              <path d="M62 115 Q68 111 74 115" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>`,
+        batool: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f3e8ff"/>
+                <stop offset="100%" stop-color="#fce7f3"/>
+              </linearGradient>
+              <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde0c5"/>
+                <stop offset="100%" stop-color="#f0be99"/>
+              </linearGradient>
+              <clipPath id="${uid}_clip"><circle cx="90" cy="90" r="84"/></clipPath>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#${uid}_bg)" stroke="#d8b4fe" stroke-width="3"/>
+            <g clip-path="url(#${uid}_clip)">
+              <path d="M26 176 C30 134, 56 122, 90 122 C124 122, 150 134, 154 176 Z" fill="#7e22ce"/>
+              <!-- Floral Traditional Headscarf -->
+              <path d="M46 84 C46 38, 134 38, 134 84 C134 118, 122 134, 112 136 L68 136 C58 134, 46 118, 46 84 Z" fill="#ec4899"/>
+              <!-- Little Flowers on Scarf -->
+              <circle cx="60" cy="62" r="4.5" fill="#fef08a"/><circle cx="120" cy="64" r="4.5" fill="#fef08a"/>
+              <circle cx="56" cy="96" r="4" fill="#fbcfe8"/><circle cx="124" cy="96" r="4" fill="#fbcfe8"/>
+              <ellipse cx="90" cy="82" rx="29" ry="34" fill="url(#${uid}_skin)"/>
+              <!-- Round Grandma Glasses -->
+              <circle cx="77" cy="80" r="9.5" fill="rgba(255,255,255,0.35)" stroke="#475569" stroke-width="2.2"/>
+              <circle cx="103" cy="80" r="9.5" fill="rgba(255,255,255,0.35)" stroke="#475569" stroke-width="2.2"/>
+              <line x1="86.5" y1="80" x2="93.5" y2="80" stroke="#475569" stroke-width="2.2"/>
+              <circle cx="77" cy="80" r="3" fill="#0f172a"/><circle cx="78" cy="79" r="1" fill="#fff"/>
+              <circle cx="103" cy="80" r="3" fill="#0f172a"/><circle cx="104" cy="79" r="1" fill="#fff"/>
+              <!-- Warm Joyful Smile -->
+              <path d="M80 97 Q90 106 100 97" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Colorful Pill Bottles Bag -->
+              <g transform="translate(116, 138)">
+                <rect x="0" y="6" width="14" height="22" rx="3" fill="#f59e0b"/>
+                <rect x="2" y="2" width="10" height="5" rx="1.5" fill="#ffffff"/>
+                <rect x="16" y="10" width="13" height="18" rx="3" fill="#0ea5e9"/>
+                <rect x="18" y="6" width="9" height="5" rx="1.5" fill="#ffffff"/>
+              </g>
+            </g>
+          </svg>`,
+        amirhossein: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+              <linearGradient id="${uid}_skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffebd9"/>
+                <stop offset="100%" stop-color="#f7cba8"/>
+              </linearGradient>
+              <clipPath id="${uid}_clip"><circle cx="90" cy="90" r="84"/></clipPath>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#${uid}_bg)" stroke="#93c5fd" stroke-width="3"/>
+            <g clip-path="url(#${uid}_clip)">
+              <!-- Stylish University Hoodie -->
+              <path d="M26 176 C30 134, 56 122, 90 122 C124 122, 150 134, 154 176 Z" fill="#0284c7"/>
+              <path d="M72 122 L90 142 L108 122" fill="none" stroke="#bae6fd" stroke-width="3"/>
+              <!-- Headphones Resting Around Neck -->
+              <path d="M64 128 C64 146, 116 146, 116 128" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+              <rect x="57" y="122" width="11" height="18" rx="5" fill="#334155"/>
+              <rect x="112" y="122" width="11" height="18" rx="5" fill="#334155"/>
+              <!-- Neck & Face -->
+              <rect x="78" y="102" width="24" height="22" rx="8" fill="url(#${uid}_skin)"/>
+              <ellipse cx="90" cy="80" rx="30" ry="35" fill="url(#${uid}_skin)"/>
+              <!-- Modern Messy Student Hair -->
+              <path d="M58 76 C56 44, 124 42, 122 76 C113 60, 100 56, 90 60 C78 54, 65 60, 58 76 Z" fill="#1e293b"/>
+              <!-- Slightly Tired/Squinting Eyes -->
+              <circle cx="78" cy="79" r="3.4" fill="#0f172a"/><circle cx="79" cy="78" r="1.1" fill="#fff"/>
+              <circle cx="102" cy="79" r="3.4" fill="#0f172a"/><circle cx="103" cy="78" r="1.1" fill="#fff"/>
+              <path d="M71 86 Q78 88 85 86" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+              <path d="M95 86 Q102 88 109 86" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+              <path d="M83 97 Q90 95 97 97" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      };
+      return svgs[id] || svgs.kazem;
+    }
+
+    // =========================================================================
+    // 5. PATIENTS DATA (5 Rich, Diverse Simulated Cases)
+    // =========================================================================
+    // 2. UTILITIES & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    function toPersianNum(num) {
+      const digits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+      return String(num).replace(/\d/g, d => digits[d]);
+    }
+
+    function getStudentRank(level) {
+      if (level <= 1) return "اکسترن تازه‌کار";
+      if (level === 2) return "استاجر پرتلاش";
+      if (level === 3) return "اینترن ماهر";
+      return "ستاره بخش داخلی";
+    }
+
+    function generateSaveCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function saveProfileLocally(profile) {
+      if (!profile || !profile.saveCode) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILES) || "{}");
+        all[profile.saveCode.toUpperCase()] = { ...profile, updatedAt: new Date().toISOString() };
+        localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(all));
+        localStorage.setItem("sums_sim_last_code", profile.saveCode.toUpperCase());
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadProfileLocally(code) {
+      try {
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILES) || "{}");
+        return all[code.toUpperCase()] || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-teal-700 text-white border-teal-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`کد بازیابی ${text} کپی شد!`, 'success');
+      } catch (e) {
+        showToast('کپی انجام نشد، لطفاً کد را یادداشت کنید.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 3. HIGH-CRAFT ILLUSTRATED VECTOR SVG AVATARS
+    // =========================================================================
+    function getStudentSVG({ name = '', gender = 'male', styleVariant = 'classic', glasses = false, stethColor = '#0d9488' }, sizeClass = 'w-28 h-28') {
+      const cleanName = (name || '').trim();
+      const displayName = cleanName ? `دکتر ${cleanName}` : 'دکتر ...';
+      const shortBadge = displayName.length > 15 ? displayName.slice(0, 14) + '…' : displayName;
+      const isFemale = gender === 'female';
+      const uid = 'stu_' + Math.random().toString(36).slice(2, 7);
+
+      const hijabColors = {
+        classic: { main: '#0284c7', dark: '#0369a1', inner: '#e0f2fe' },
+        modern:  { main: '#0d9488', dark: '#0f766e', inner: '#ccfbf1' },
+        warm:    { main: '#7c3aed', dark: '#5b21b6', inner: '#ede9fe' }
+      };
+      const hc = hijabColors[styleVariant] || hijabColors.classic;
+
+      const hairColors = {
+        classic: '#1e293b',
+        modern:  '#451a03',
+        warm:    '#334155'
+      };
+      const hairFill = hairColors[styleVariant] || '#1e293b';
+
+      return `
+        <svg viewBox="0 0 200 210" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="${uid}_bg" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f0f9ff"/>
+              <stop offset="100%" stop-color="#bae6fd"/>
+            </radialGradient>
+            <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffe5d0"/>
+              <stop offset="100%" stop-color="#f7c8a6"/>
+            </linearGradient>
+            <linearGradient id="${uid}_coat" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Circular Clinical Background -->
+          <circle cx="100" cy="105" r="92" fill="url(#${uid}_bg)" stroke="#7dd3fc" stroke-width="3"/>
+          <!-- Subtle Hospital Cross Watermark -->
+          <path d="M150 42 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 v-12 h12 z" fill="#ffffff" opacity="0.45"/>
+
+          <!-- Shoulders & Crisp Lab Coat -->
+          <path d="M26 192 C30 144, 56 130, 100 130 C144 130, 170 144, 174 192 Z" fill="url(#${uid}_coat)" stroke="#cbd5e1" stroke-width="2.5"/>
+          <!-- Inner Medical Scrubs -->
+          <path d="M78 130 L100 170 L122 130 Z" fill="#0f766e"/>
+          <path d="M84 130 L100 158 L116 130 Z" fill="#14b8a6" opacity="0.5"/>
+          <!-- Coat Lapels -->
+          <path d="M78 130 L64 156 L94 170 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M122 130 L136 156 L106 170 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+
+          <!-- Coat Pocket & Pen -->
+          <rect x="44" y="160" width="26" height="22" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="52" y1="152" x2="52" y2="165" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          <line x1="58" y1="154" x2="58" y2="165" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- Stethoscope around neck -->
+          <path d="M74 132 C68 156, 75 174, 85 180" fill="none" stroke="${stethColor}" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M126 132 C132 156, 125 174, 115 180" fill="none" stroke="${stethColor}" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="85" cy="182" r="8" fill="#334155" stroke="#e2e8f0" stroke-width="2.2"/>
+          <circle cx="85" cy="182" r="3" fill="#94a3b8"/>
+
+          <!-- Name Badge on Lab Coat -->
+          <g filter="drop-shadow(0 2px 3px rgba(15,23,42,0.12))">
+            <rect x="108" y="152" width="58" height="24" rx="5" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+            <rect x="108" y="152" width="58" height="6.5" rx="3" fill="#0d9488"/>
+            <text x="137" y="170.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f172a" font-family="Vazirmatn, sans-serif">${shortBadge}</text>
+          </g>
+
+          <!-- Neck -->
+          <rect x="88" y="108" width="24" height="26" rx="10" fill="url(#${uid}_skin)"/>
+          <path d="M88 118 Q100 125 112 118" fill="#e2a882" opacity="0.45"/>
+
+          ${isFemale ? `
+            <!-- Female Hijab & Maghnaeh -->
+            <path d="M52 88 C50 40, 150 40, 148 88 C148 124, 136 142, 122 144 L78 144 C64 142, 52 124, 52 88 Z" fill="${hc.main}" stroke="${hc.dark}" stroke-width="2.2"/>
+            <path d="M62 84 C62 50, 138 50, 138 84 C138 112, 128 124, 100 124 C72 124, 62 112, 62 84 Z" fill="${hc.inner}"/>
+            <!-- Face -->
+            <ellipse cx="100" cy="86" rx="31" ry="35" fill="url(#${uid}_skin)"/>
+          ` : `
+            <!-- Male Ears -->
+            <ellipse cx="64" cy="86" rx="6.5" ry="9" fill="#f7c8a6"/>
+            <ellipse cx="136" cy="86" rx="6.5" ry="9" fill="#f7c8a6"/>
+            <!-- Face -->
+            <ellipse cx="100" cy="86" rx="34" ry="38" fill="url(#${uid}_skin)"/>
+            <!-- Styled Hair -->
+            <path d="M65 80 C62 42, 138 42, 135 80 C130 62, 118 55, 100 57 C82 55, 70 62, 65 80 Z" fill="${hairFill}"/>
+            ${styleVariant === 'modern' ? `<path d="M72 58 Q96 42 126 56 Q106 48 72 58 Z" fill="#6b3410" opacity="0.6"/>` : ''}
+            ${styleVariant === 'warm' ? `<path d="M76 108 Q100 126 124 108 Q114 120 100 120 Q86 120 76 108 Z" fill="${hairFill}" opacity="0.22"/>` : ''}
+          `}
+
+          <!-- Expressive Eyes with Highlights -->
+          <ellipse cx="86" cy="84" rx="4.4" ry="4.8" fill="#1e293b"/>
+          <ellipse cx="114" cy="84" rx="4.4" ry="4.8" fill="#1e293b"/>
+          <circle cx="87.5" cy="82.2" r="1.6" fill="#ffffff"/>
+          <circle cx="115.5" cy="82.2" r="1.6" fill="#ffffff"/>
+          <circle cx="84.8" cy="85.8" r="0.8" fill="#ffffff" opacity="0.7"/>
+          <circle cx="112.8" cy="85.8" r="0.8" fill="#ffffff" opacity="0.7"/>
+
+          <!-- Natural Eyebrows -->
+          <path d="M78 74 Q86 70 94 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M106 74 Q114 70 122 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+
+          <!-- Soft Nose & Rosy Cheeks -->
+          <path d="M100 86 Q98 94 102 95" fill="none" stroke="#d49b76" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="77" cy="94" rx="5.5" ry="3" fill="#fb7185" opacity="0.35"/>
+          <ellipse cx="123" cy="94" rx="5.5" ry="3" fill="#fb7185" opacity="0.35"/>
+
+          <!-- Warm Confident Smile -->
+          <path d="M89 102 Q100 111 111 102" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+
+          ${glasses ? `
+            <!-- Stylish Medical Glasses -->
+            <g stroke="#1e293b" stroke-width="2.2" fill="rgba(255,255,255,0.22)">
+              <rect x="74" y="76" width="22" height="16" rx="6"/>
+              <rect x="104" y="76" width="22" height="16" rx="6"/>
+              <line x1="96" y1="84" x2="104" y2="84"/>
+            </g>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function getPatientSVG(id, sizeClass = 'w-24 h-24') {
+      const svgs = {
+        kazem: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_kazem" cx="50%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="100%" stop-color="#fde68a"/>
+              </radialGradient>
+              <linearGradient id="skin_kazem" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fbdcc4"/>
+                <stop offset="100%" stop-color="#e9b894"/>
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#bg_kazem)" stroke="#f59e0b" stroke-width="2.5"/>
+            <!-- Cozy Hospital Bed Headboard -->
+            <rect x="26" y="106" width="128" height="44" rx="10" fill="#cbd5e1" opacity="0.55"/>
+            <!-- Shirt & Knit Vest -->
+            <path d="M28 172 C32 132, 56 120, 90 120 C124 120, 148 132, 152 172 Z" fill="#475569"/>
+            <path d="M72 120 L90 148 L108 120 Z" fill="#f8fafc"/>
+            <path d="M84 136 L90 148 L96 136" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Neck -->
+            <rect x="78" y="100" width="24" height="22" rx="8" fill="url(#skin_kazem)"/>
+            <!-- Ears & Face -->
+            <circle cx="56" cy="78" r="7" fill="#e9b894"/>
+            <circle cx="124" cy="78" r="7" fill="#e9b894"/>
+            <ellipse cx="90" cy="78" rx="33" ry="36" fill="url(#skin_kazem)"/>
+            <!-- Silver-Gray Side Hair -->
+            <path d="M56 72 C54 54, 65 48, 70 58 C64 62, 62 70, 56 72 Z" fill="#cbd5e1"/>
+            <path d="M124 72 C126 54, 115 48, 110 58 C116 62, 118 70, 124 72 Z" fill="#cbd5e1"/>
+            <!-- Gentle Forehead Lines -->
+            <path d="M76 58 Q90 55 104 58" fill="none" stroke="#d49b76" stroke-width="1.3" opacity="0.7"/>
+            <!-- Eyebrows (Mild Discomfort) -->
+            <path d="M70 69 Q78 65 85 68" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M95 68 Q102 65 110 69" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Glasses -->
+            <g stroke="#334155" stroke-width="2" fill="rgba(255,255,255,0.3)">
+              <rect x="68" y="70" width="19" height="13" rx="4"/>
+              <rect x="93" y="70" width="19" height="13" rx="4"/>
+              <line x1="87" y1="76" x2="93" y2="76"/>
+            </g>
+            <!-- Eyes -->
+            <circle cx="77.5" cy="76.5" r="3" fill="#1e293b"/>
+            <circle cx="102.5" cy="76.5" r="3" fill="#1e293b"/>
+            <circle cx="78.5" cy="75.5" r="1" fill="#ffffff"/>
+            <circle cx="103.5" cy="75.5" r="1" fill="#ffffff"/>
+            <!-- Silver-Gray Mustache -->
+            <path d="M72 94 Q90 85 108 94 Q101 101 90 97 Q79 101 72 94 Z" fill="#94a3b8"/>
+            <!-- Warm Mouth -->
+            <path d="M82 102 Q90 100 98 102" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+            <!-- Hand Resting on Chest -->
+            <ellipse cx="106" cy="146" rx="11" ry="9" fill="#fbdcc4" stroke="#d49b76" stroke-width="1.5"/>
+          </svg>`,
+
+        sara: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_sara" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fdf2f8"/>
+                <stop offset="100%" stop-color="#fbcfe8"/>
+              </radialGradient>
+              <linearGradient id="skin_sara" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffe7d6"/>
+                <stop offset="100%" stop-color="#f7ccb0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#bg_sara)" stroke="#ec4899" stroke-width="2.5"/>
+            <!-- Modern Casual Top -->
+            <path d="M30 172 C34 134, 58 122, 90 122 C122 122, 146 134, 150 172 Z" fill="#7c3aed"/>
+            <!-- Stylish Scarf -->
+            <path d="M48 84 C46 38, 134 38, 132 84 C132 118, 122 132, 110 134 L70 134 C58 132, 48 118, 48 84 Z" fill="#db2777" stroke="#be185d" stroke-width="2"/>
+            <!-- Face -->
+            <ellipse cx="90" cy="82" rx="29" ry="33" fill="url(#skin_sara)"/>
+            <!-- Hair peek -->
+            <path d="M64 68 Q90 56 116 68 Q98 52 64 68 Z" fill="#3f2314"/>
+            <!-- Furrowed Worried Eyebrows -->
+            <path d="M72 72 Q79 66 85 70" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M95 70 Q101 66 108 72" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Expressive Eyes -->
+            <ellipse cx="78" cy="79" rx="3.8" ry="4.2" fill="#1e293b"/>
+            <ellipse cx="102" cy="79" rx="3.8" ry="4.2" fill="#1e293b"/>
+            <circle cx="79.2" cy="77.6" r="1.4" fill="#ffffff"/>
+            <circle cx="103.2" cy="77.6" r="1.4" fill="#ffffff"/>
+            <!-- Anxious Mouth -->
+            <path d="M82 98 Q90 93 98 98" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Sweat Drop -->
+            <path d="M114 66 C114 66, 119 73, 114 76 C109 73, 114 66, 114 66 Z" fill="#38bdf8"/>
+            <!-- Holding Smartphone (Googling Symptoms) -->
+            <rect x="118" y="130" width="22" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" transform="rotate(-10 129 148)"/>
+            <rect x="121" y="134" width="16" height="26" rx="2" fill="#38bdf8" opacity="0.85" transform="rotate(-10 129 148)"/>
+            <circle cx="118" cy="152" r="8" fill="#ffe7d6" stroke="#e2a882" stroke-width="1.2"/>
+          </svg>`,
+
+        arsham: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_arsham" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ecfdf5"/>
+                <stop offset="100%" stop-color="#a7f3d0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#bg_arsham)" stroke="#10b981" stroke-width="2.5"/>
+            <!-- Caring Mother (Back Right) -->
+            <path d="M78 72 C78 36, 142 36, 142 72 C142 100, 134 114, 126 116 L94 116 C86 114, 78 100, 78 72 Z" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <ellipse cx="110" cy="72" rx="22" ry="25" fill="#ffe5d0"/>
+            <circle cx="102" cy="70" r="2.7" fill="#1e293b"/>
+            <circle cx="118" cy="70" r="2.7" fill="#1e293b"/>
+            <circle cx="103" cy="69" r="0.9" fill="#ffffff"/>
+            <circle cx="119" cy="69" r="0.9" fill="#ffffff"/>
+            <path d="M97 64 Q102 61 106 63" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M114 63 Q118 61 123 64" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M104 84 Q110 81 116 84" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M74 166 C78 126, 94 116, 114 116 C134 116, 148 126, 152 166 Z" fill="#14b8a6"/>
+
+            <!-- Cute 6-year-old Arsham (Front Left) -->
+            <path d="M24 168 C26 136, 46 126, 68 126 C90 126, 108 136, 110 168 Z" fill="#f59e0b"/>
+            <!-- Striped T-Shirt -->
+            <path d="M32 146 H102" stroke="#ffffff" stroke-width="4" opacity="0.85"/>
+            <path d="M28 158 H106" stroke="#ffffff" stroke-width="4" opacity="0.85"/>
+            <!-- Child Face -->
+            <ellipse cx="68" cy="102" rx="25" ry="27" fill="#ffe5d0"/>
+            <!-- Messy Playful Hair -->
+            <path d="M43 96 C44 70, 92 70, 93 96 C84 84, 72 80, 62 84 C54 80, 48 86, 43 96 Z" fill="#451a03"/>
+            <path d="M64 74 L68 64 L73 74" fill="#451a03"/>
+            <!-- Eyes -->
+            <circle cx="59" cy="101" r="3.2" fill="#1e293b"/>
+            <circle cx="77" cy="101" r="3.2" fill="#1e293b"/>
+            <circle cx="60" cy="100" r="1.1" fill="#ffffff"/>
+            <circle cx="78" cy="100" r="1.1" fill="#ffffff"/>
+            <!-- Rosy Fever Cheeks -->
+            <circle cx="52" cy="109" r="5" fill="#f43f5e" opacity="0.45"/>
+            <circle cx="84" cy="109" r="5" fill="#f43f5e" opacity="0.45"/>
+            <path d="M62 116 Q68 112 74 116" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+
+        batool: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_batool" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#f5f3ff"/>
+                <stop offset="100%" stop-color="#ddd6fe"/>
+              </radialGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#bg_batool)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <!-- Floral Chador / Headscarf -->
+            <path d="M26 172 C30 132, 54 120, 90 120 C126 120, 150 132, 154 172 Z" fill="#7c3aed"/>
+            <path d="M44 84 C44 36, 136 36, 136 84 C136 118, 124 134, 112 136 L68 136 C56 134, 44 118, 44 84 Z" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+            <!-- Cute Floral Dots on Scarf -->
+            <circle cx="58" cy="64" r="4.5" fill="#fef08a"/>
+            <circle cx="122" cy="66" r="4.5" fill="#fef08a"/>
+            <circle cx="56" cy="98" r="4" fill="#fbcfe8"/>
+            <circle cx="124" cy="98" r="4" fill="#fbcfe8"/>
+            <circle cx="90" cy="48" r="4" fill="#fef08a"/>
+            <!-- Face -->
+            <ellipse cx="90" cy="84" rx="29" ry="33" fill="#fbdcc4"/>
+            <!-- Round Grandma Glasses -->
+            <g stroke="#475569" stroke-width="2.2" fill="rgba(255,255,255,0.38)">
+              <circle cx="77" cy="81" r="9.5"/>
+              <circle cx="103" cy="81" r="9.5"/>
+              <line x1="86.5" y1="81" x2="93.5" y2="81"/>
+            </g>
+            <!-- Kind Eyes -->
+            <circle cx="77" cy="81" r="2.9" fill="#1e293b"/>
+            <circle cx="103" cy="81" r="2.9" fill="#1e293b"/>
+            <circle cx="78" cy="80" r="1" fill="#ffffff"/>
+            <circle cx="104" cy="80" r="1" fill="#ffffff"/>
+            <!-- Rosy Cheeks & Warm Talkative Smile -->
+            <ellipse cx="69" cy="92" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.4"/>
+            <ellipse cx="111" cy="92" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.4"/>
+            <path d="M80 99 Q90 108 100 99" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`,
+
+        amirhossein: `
+          <svg viewBox="0 0 180 180" class="${sizeClass} drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_amir" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#f0f9ff"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </radialGradient>
+            </defs>
+            <circle cx="90" cy="90" r="85" fill="url(#bg_amir)" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- Hoodie -->
+            <path d="M28 172 C32 132, 56 120, 90 120 C124 120, 148 132, 152 172 Z" fill="#1e293b"/>
+            <path d="M72 122 L90 144 L108 122" fill="none" stroke="#475569" stroke-width="3"/>
+            <!-- Hoodie Strings -->
+            <line x1="81" y1="136" x2="81" y2="158" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="99" y1="136" x2="99" y2="158" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Headphones around Neck -->
+            <path d="M64 126 Q90 144 116 126" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="58" y="120" width="11" height="17" rx="5" fill="#0284c7"/>
+            <rect x="111" y="120" width="11" height="17" rx="5" fill="#0284c7"/>
+            <!-- Neck -->
+            <rect x="79" y="102" width="22" height="22" rx="8" fill="#fbdcc4"/>
+            <!-- Face -->
+            <ellipse cx="90" cy="80" rx="30" ry="34" fill="#ffe5d0"/>
+            <!-- Messy Student Hair -->
+            <path d="M58 76 C56 42, 124 40, 122 76 C114 60, 102 55, 90 59 C78 53, 64 60, 58 76 Z" fill="#0f172a"/>
+            <!-- Reserved Tired Eyes -->
+            <circle cx="78" cy="80" r="3.3" fill="#1e293b"/>
+            <circle cx="102" cy="80" r="3.3" fill="#1e293b"/>
+            <circle cx="79" cy="79" r="1.1" fill="#ffffff"/>
+            <circle cx="103" cy="79" r="1.1" fill="#ffffff"/>
+            <path d="M71 72 L85 73" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <path d="M95 73 L109 72" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <!-- Slight Reserved Expression -->
+            <path d="M83 98 Q90 96 97 98" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+      };
+      return svgs[id] || svgs.kazem;
+    }
+
+    // =========================================================================
+    // 4. PATIENTS DATA (5 Distinct Clinical Cases)
+    // =========================================================================
+    const PATIENTS = [
+      {
+        id: 'kazem',
+        name: 'حاج‌آقا کاظم',
+        age: '۶۲ ساله',
+        wardBed: 'بخش داخلی ۱ • تخت ۴',
+        role: 'بازنشسته شیرازی',
+        personality: 'خوش‌مشرب، لهجه شیرین شیرازی',
+        difficulty: 'متوسط',
+        difficultyColor: 'bg-amber-100 text-amber-800',
+        cc: 'درد قفسه سینه فعالیتی (Exertional Chest Pain)',
+        focusTags: ['OLDCARTS', 'Red Flags قلبی', 'هدایت مصاحبه'],
+        vitals: { bp: '152/94', pr: '96', rr: '20', temp: '36.8°C', spo2: '96%' },
+        greeting: 'سلام کاکو، خسته نباشی دکتر جون... والا چی بگم، ای سینه‌م از صبح امانم بریده، قربون دستت یه نگاهی بنداز.',
+        systemPrompt: `تو نقش «حاج‌آقا کاظم مرادی»، یک آقای ۶۲ ساله بازنشسته و بسیار خونگرم اهل شیراز را بازی می‌کنی که به درمانگاه/بخش داخلی بیمارستان نمازی شیراز مراجعه کرده است.
+شخصیت و لحن:
+- با لهجه و اصطلاحات شیرین و طبیعی شیرازی صحبت کن (مثل: کاکو، والا چی بگم، قربون دستت، عامو، ها والا).
+- اگر دانشجو اول مصاحبه خودش را معرفی نکرد یا مستقیم رفت سراغ سوالات بله/خیر، با مهربانی و شوخی یادآوری کن.
+- پاسخ‌هایت طبیعی، واقعی و کوتاه (۱ تا ۳ جمله) باشد. هرگز کل اطلاعات را یکجا لو نده؛ فقط به چیزی که دانشجو می‌پرسد جواب بده.
+
+اطلاعات پزشکی کیس (فقط در صورت پرسش دانشجو فاش کن):
+- ID: کاظم مرادی، ۶۲ ساله، متاهل، بازنشسته مخابرات، ساکن شیراز.
+- CC: درد قفسه سینه از صبح امروز.
+- PI (OLDCARTS):
+  * Onset: از حدود ۳ ساعت پیش موقع بالا رفتن از پله‌های خانه شروع شد.
+  * Location: وسط سینه، پشت جناغ (رتروسترنال).
+  * Duration: حدود ۲۰ دقیقه شدید بود، با نشستن کمی آرام‌تر شد ولی هنوز احساس سنگینی دارد.
+  * Character: فشارنده و سنگین («انگار یه سنگ گذاشتن رو سینه‌م»).
+  * Aggravating: راه رفتن و فعالیت بدترش می‌کند.
+  * Relieving: استراحت کمی بهترش کرده.
+  * Radiation (Red Flag): به بازوی چپ و فک پایین تیر می‌کشد.
+  * Associated (Red Flags): تعریق سرد، کمی تهوع و تنگی نفس خفیف.
+  * Timing/Previous: هفته پیش هم دو بار موقع پیاده‌روی کوتاه داشت ولی ۵ دقیقه‌ای خوب شد.
+  * Severity: ۸ از ۱۰.
+- PMH: فشار خون بالا از ۱۰ سال پیش، دیابت نوع ۲ از ۵ سال پیش.
+- DH: قرص لوزارتان و متفورمین (گاهی نامنظم می‌خورد).
+- Allergy: حساسیت دارویی ندارد.
+- FH: پدرش در ۶۰ سالگی سکته قلبی کرده.
+- P&S Hx: روزی نصف پاکت سیگار می‌کشد (۲۵ سال)، الکل ندارد.`
+      },
+      {
+        id: 'sara',
+        name: 'سارا خانم',
+        age: '۲۸ ساله',
+        wardBed: 'درمانگاه نورولوژی • اتاق ۲',
+        role: 'طراح گرافیک مضطرب',
+        personality: 'پراسترس، در گوگل سرچ کرده',
+        difficulty: 'متوسط',
+        difficultyColor: 'bg-amber-100 text-amber-800',
+        cc: 'سردرد شدید ضربان‌دار (Severe Headache)',
+        focusTags: ['همدلی و اطمینان‌بخشی', 'Red Flags سردرد', 'OLDCARTS'],
+        vitals: { bp: '124/78', pr: '102', rr: '18', temp: '37.0°C', spo2: '99%' },
+        greeting: 'سلام دکتر... توروخدا سریع بهم بگید نکنه تومور مغزی دارم؟ تو گوشیم سرچ کردم همه علائمم می‌خورد به تومور! سرم داره می‌ترکه!',
+        systemPrompt: `تو نقش «سارا کریمی»، یک خانم ۲۸ ساله طراح گرافیک و بسیار مضطرب هستی که با شکایت سردرد شدید به درمانگاه آمده و در گوشی‌اش علائم را گوگل کرده است.
+شخصیت و لحن:
+- خیلی استرس داری و نگران تومور مغزی هستی. اگر دانشجو همدلی کند و آرامشت دهد، خیلی بهتر همکاری می‌کنی.
+- پاسخ‌ها طبیعی و کوتاه (۱ تا ۳ جمله) باشد. اطلاعات را قطره‌چکانی و فقط در پاسخ به سوال دانشجو بده.
+
+اطلاعات پزشکی کیس:
+- ID: سارا کریمی، ۲۸ ساله، مجرد، طراح گرافیک، ساکن شیراز.
+- CC: سردرد شدید از دیروز عصر.
+- PI (OLDCARTS):
+  * Onset: از دیروز عصر تدریجی شروع شد و دیشب شدیدتر شد.
+  * Location: سمت راست سر و پشت چشم راست (یک‌طرفه).
+  * Duration: حدود ۱۸ ساعت ادامه دارد.
+  * Character: ضربان‌دار (نبض می‌زند).
+  * Aggravating: نور زیاد (فتوفوبی) و صدای بلند خیلی بدترش می‌کند.
+  * Relieving: اتاق تاریک و ساکت کمی بهترش می‌کند.
+  * Associated: حالت تهوع دارد (بدون استفراغ). ۱۵ دقیقه قبل از شروع درد خطوط زیگزاگی نورانی جلوی چشمش دیده (اورا).
+  * Timing/Previous: هر دو سه ماه یک‌بار سردردهای مشابه اما خفیف‌تر داشته.
+  * Severity: ۸ از ۱۰.
+- Red Flags (SNOOP4 - مهم است دانشجو بپرسد و منفی‌اش را کشف کند): تب ندارد، سفتی گردن ندارد، ضعف دست و پا یا اختلال تکلم ندارد، شروع یک‌ثانیه‌ای (صاعقه‌ای) نداشته، سابقه ضربه به سر ندارد، با سرفه بدتر نمی‌شود.
+- PMH: بیماری زمینه‌ای ندارد.
+- DH: دو عدد ژلوفن خورده که اثر کمی داشته. قرص ضدبارداری مصرف نمی‌کند.
+- Allergy: به پنی‌سیلین حساسیت پوستی (کهیر) دارد.
+- FH: مادرش سابقه میگرن دارد.
+- P&S Hx: کار زیاد با مانیتور، استرس پروژه، خواب نامنظم، روزی ۳ فنجان قهوه.`
+      },
+      {
+        id: 'arsham',
+        name: 'آقا آرشام (و مادرش)',
+        age: '۶ ساله',
+        wardBed: 'اورژانس اطفال • تخت ۲',
+        role: 'کودک همراه مادر',
+        personality: 'مادر نگران، کودک بی‌قرار',
+        difficulty: 'سخت',
+        difficultyColor: 'bg-rose-100 text-rose-800',
+        cc: 'تب، گوش‌درد و دل‌درد حاد (Acute Fever & Pain)',
+        focusTags: ['SOH & Reliability', 'سیر زمانی', 'شرح‌حال اطفال'],
+        vitals: { bp: '98/64', pr: '114', rr: '22', temp: '38.5°C', spo2: '99%' },
+        greeting: 'سلام آقای/خانم دکتر! آرشام از دیشب تب کرده و خیلی بی‌قراره، همش دستش رو می‌ذاره روی دلش و گوشش... خیلی نگرانم!',
+        systemPrompt: `تو نقش «خانم رضایی» (مادر نگران و مهربان) به همراه پسر ۶ ساله‌اش «آرشام» هستی که به اورژانس اطفال آمده‌اند.
+شخصیت و لحن:
+- بیشتر مادر صحبت می‌کند و گاهی واکنش کوتاه آرشام را در پرانتز می‌نویسی (مثلاً: «آرشام آروم می‌گه: مامان دلم درد می‌کنه»).
+- این کیس برای تمرین SOH (منبع شرح‌حال و میزان اعتماد)، شرح‌حال اطفال و سیر زمانی (Chronology) طراحی شده است. پاسخ‌ها کوتاه و واقعی باشد.
+
+اطلاعات پزشکی کیس:
+- ID: آرشام رضایی، ۶ ساله، همراه مادر (منبع شرح‌حال: مادر، هوشیار و قابل اعتماد).
+- CC: تب و دل‌درد از دیشب (همراه با کمی گوش‌درد).
+- PI (Chronology & OLDCARTS):
+  * Onset & Chronology: از دو روز پیش آبریزش بینی خفیف داشت؛ دیشب تب ۳۸.۵ شروع شد و اول دور نافش درد مبهم داشت، اما از صبح امروز درد دقیقاً اومده پایین سمت راست شکم (RLQ) و شدیدتر شده!
+  * Character: درد مداوم و تیز شده.
+  * Aggravating (Red Flag): با راه رفتن، پریدن یا سرفه کردن خیلی بدتر می‌شه.
+  * Associated: دو بار استفراغ غیرخونی صبح امروز، بی‌اشتهایی کامل، کمی گوش‌درد خفیف از دیشب.
+  * Severity: خیلی بی‌قراره (۸ از ۱۰).
+- PMH: واکسیناسیون کامل، سابقه بیماری یا بستری قبلی ندارد.
+- DH: دیشب یک قاشق شربت استامینوفن داده شده.
+- Allergy: ندارد.
+- ROS: اسهال ندارد، سوزش ادرار ندارد، راش پوستی ندارد.`
+      },
+      {
+        id: 'batool',
+        name: 'مادربزرگ بتول',
+        age: '۷۴ ساله',
+        wardBed: 'بخش داخلی ۲ • تخت ۷',
+        role: 'سالمند پرحرف شیرازی',
+        personality: 'مهربان، شیرازی، از موضوع پرت می‌شود',
+        difficulty: 'سخت',
+        difficultyColor: 'bg-rose-100 text-rose-800',
+        cc: 'سرگیجه و خستگی (Dizziness & Fatigue)',
+        focusTags: ['Drug History', 'هدایت با سوالات بسته', 'ROS'],
+        vitals: { bp: '104/62', pr: '86', rr: '18', temp: '36.6°C', spo2: '97%' },
+        greeting: 'سلام قربونت برم ننه، خدا خیرت بده... والله چند روزه سرم گیج می‌ره و جون ندارم، دیشبم داشتم تو حیاط گل‌ها رو آب می‌دادم نزدیک بود بیفتم!',
+        systemPrompt: `تو نقش «مادربزرگ بتول زارع»، یک خانم ۷۴ ساله بسیار مهربان، پرحرف و دوست‌داشتنی اهل شیراز هستی.
+شخصیت و لحن:
+- با اصطلاحات شیرین شیرازی و لحن مادربزرگانه صحبت کن (مثل: ننه، قربون شکلت، کاکو، والا چی بگم).
+- گاهی وسط صحبت از موضوع پرت می‌شوی (مثلاً درباره نوه یا همسایه حرف می‌زنی) تا دانشجو با احترام و سوالات بسته/هدایت‌شده تو را به مسیر اصلی برگرداند.
+- اسم دقیق داروهایت را نمی‌دانی و با رنگ/شکل توضیح می‌دهی تا دانشجو با حوصله Drug History بگیرد. پاسخ‌ها ۲ تا ۳ جمله باشد.
+
+اطلاعات پزشکی کیس:
+- ID: بتول زارع، ۷۴ ساله، بیوه، خانه‌دار، با دخترش در شیراز زندگی می‌کند.
+- CC: سرگیجه و خستگی از ۵ روز پیش.
+- PI (OLDCARTS):
+  * Character (Clarification): اتاق دور سرش نمی‌چرخد؛ بلکه هر وقت سریع از جا بلند می‌شود چشمش سیاهی می‌رود و احساس سبکی سر دارد (ارتوستاتیک).
+  * Duration: چند ثانیه طول می‌کشد و با نشستن خوب می‌شود.
+  * Associated: خستگی، ضعف عمومی، خشکی دهان. غش (سنکوپ) نکرده، درد قفسه سینه یا تنگی نفس ندارد.
+- PMH: فشار خون بالا از ۱۲ سال پیش، دیابت، آرتروز زانو.
+- DH (نکته طلایی Polypharmacy!):
+  * یک هفته پیش دکتر جدیدی قرص فشارش را عوض کرده و یک قرص سفید کوچک ادرارآور (فوروزماید) اضافه کرده، اما او هم قرص فشار قبلی (لوزارتان) و هم قرص جدید را با هم می‌خورد! علاوه بر این متفورمین، آسپرین و مسکن ایبوپروفن برای زانودردش هم می‌خورد.
+- Allergy: ندارد.
+- ROS: مدفوع سیاه ندارد، تاری دید دائم یا ضعف یک‌طرفه اندام ندارد، تپش قلب ندارد.`
+      },
+      {
+        id: 'amirhossein',
+        name: 'امیرحسین',
+        age: '۲۲ ساله',
+        wardBed: 'درمانگاه گوارش • اتاق ۱',
+        role: 'دانشجوی کم‌حرف',
+        personality: 'خجالتی، اصطلاحات مبهم به کار می‌برد',
+        difficulty: 'آسان',
+        difficultyColor: 'bg-emerald-100 text-emerald-800',
+        cc: 'درد و سوزش سردل (Epigastric Pain)',
+        focusTags: ['سوالات باز', 'Clarification', 'قانون T'],
+        vitals: { bp: '116/74', pr: '80', rr: '16', temp: '36.7°C', spo2: '99%' },
+        greeting: 'سلام دکتر... والا یه مدته فکر کنم معده‌م عصبیه، همش دلم می‌پیچه و اذیتم می‌کنه.',
+        systemPrompt: `تو نقش «امیرحسین نادری»، یک پسر ۲۲ ساله دانشجوی کم‌حرف و کمی خجالتی هستی که به درمانگاه گوارش آمده است.
+شخصیت و لحن:
+- جواب‌هایت کوتاه است و در ابتدا از عبارات مبهم مثل «معده‌م عصبیه» یا «دلم می‌پیچه» استفاده می‌کنی.
+- فقط اگر دانشجو با سوالات باز و شفاف‌سازی (Clarification) دقیق بپرسد «منظورت از اینکه معده‌ت عصبیه یا دلت می‌پیچه دقیقاً چیه؟ کجاست؟»، دقیق توضیح می‌دهی!
+- پاسخ‌ها کوتاه (۱ تا ۲ جمله) و طبیعی باشد.
+
+اطلاعات پزشکی کیس:
+- ID: امیرحسین نادری، ۲۲ ساله، مجرد، دانشجوی مهندسی، ساکن خوابگاه شیراز.
+- CC: سوزش و درد سردل (اپی‌گاستر) از ۳ هفته پیش.
+- PI (OLDCARTS + قانون T):
+  * Onset: از ۳ هفته پیش همزمان با شروع امتحانات.
+  * Location: دقیقاً بالای شکم، وسط سردل (اپی‌گاستر).
+  * Character: درد سوزشی و گاهی گرسنه‌مانند.
+  * Aggravating & Relieving: وقتی معده‌اش خالی است یا غذای تند و قهوه می‌خورد بدتر می‌شود؛ با خوردن کمی غذا یا شربت معده موقتاً بهتر می‌شود.
+  * Timing: گاهی ۲-۳ ساعت بعد از غذا یا آخر شب‌ها سراغش می‌آید.
+  * Severity: ۵ تا ۶ از ۱۰.
+  * Pertinent Negatives (قانون T و Red Flags): استفراغ خونی ندارد، مدفوع سیاه قیری (ملنا) ندارد، کاهش وزن ندارد، بلع دشوار ندارد، زردی ندارد.
+- PMH: ندارد.
+- DH (نکته مهم!): در ۲ هفته اخیر به خاطر سردرد امتحانات زیاد قرص مسکن ایبوپروفن (NSAID) با معده خالی خورده!
+- Allergy: ندارد.
+- P&S Hx: استرس امتحانات، فست‌فود، قهوه زیاد، خواب نامنظم. سیگار و الکل ندارد.`
+      }
+    ];
+
+    const BADGES_CATALOG = [
+      { id: 'first_case', title: 'اولین شیفت موفق', icon: '🩺', desc: 'تکمیل اولین مصاحبه بالینی' },
+      { id: 'oldcarts_master', title: 'استاد OLDCARTS', icon: '🎯', desc: 'کسب نمره بالای ۸۰ در ارزیابی استاد' },
+      { id: 'redflag_hunter', title: 'شکارچی ردفلگ‌ها', icon: '🚩', desc: 'کشف دقیق علائم هشدار در مصاحبه' },
+      { id: 'shirazi_friend', title: 'هم‌زبان شیرازی', icon: '🌸', desc: 'تکمیل کیس حاج‌آقا کاظم یا مادربزرگ بتول' },
+      { id: 'all_rounder', title: 'دکتر همه‌فن‌حریف', icon: '🏆', desc: 'تکمیل ۳ بیمار مختلف در بخش' }
+    ];
+
+    // =========================================================================
+    // 5. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      screen: 'onboarding', // 'onboarding' | 'ward' | 'exam' | 'evaluation'
+      onboardingTab: 'new',
+      draftProfile: {
+        name: '',
+        gender: 'male',
+        glasses: false,
+        stethColor: '#18181b',
+        hijabColor: '#0284c7'
+      },
+      resumeCodeInput: '',
+    window.openPamphlet = () => {
+      document.getElementById('pamphlet-modal').classList.remove('hidden');
+    };
+    window.closePamphlet = () => {
+      document.getElementById('pamphlet-modal').classList.add('hidden');
+    };
+
+    window.openSettingsModal = () => {
+      renderSettingsModal();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+    };
+
+    function renderSettingsModal() {
+      const cfg = getConnectionConfig();
+      const body = document.getElementById('settings-modal-body');
+      if (!body) return;
+      body.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center gap-2.5 text-emerald-900">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <div>
+            <div class="font-bold text-xs">اتصال هوشمند فعال و آماده است</div>
+            <div class="text-[11px] text-emerald-700">دانشجویان بدون نیاز به کلید API می‌توانند مستقیم مصاحبه کنند.</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 text-xs">حالت اتصال:</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer ${cfg.mode === 'default_proxy' ? 'bg-teal-50 border-teal-300' : 'border-slate-200'}">
+            <input type="radio" name="conn_mode" value="default_proxy" ${cfg.mode === 'default_proxy' ? 'checked' : ''} onchange="window._tempConnMode='default_proxy'; renderSettingsModalFields()">
+            <span class="font-bold text-xs text-slate-800">سرور اختصاصی سامانه (پیش‌فرض و پیشنهادی)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer ${cfg.mode === 'custom_proxy' ? 'bg-teal-50 border-teal-300' : 'border-slate-200'}">
+            <input type="radio" name="conn_mode" value="custom_proxy" ${cfg.mode === 'custom_proxy' ? 'checked' : ''} onchange="window._tempConnMode='custom_proxy'; renderSettingsModalFields()">
+            <span class="font-bold text-xs text-slate-800">لینک واسط سفارشی (Apps Script / Worker)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer ${cfg.mode === 'direct_key' ? 'bg-teal-50 border-teal-300' : 'border-slate-200'}">
+            <input type="radio" name="conn_mode" value="direct_key" ${cfg.mode === 'direct_key' ? 'checked' : ''} onchange="window._tempConnMode='direct_key'; renderSettingsModalFields()">
+            <span class="font-bold text-xs text-slate-800">کلید مستقیم Gemini API (نیازمند VPN)</span>
+          </label>
+        </div>
+
+        <div id="settings-extra-fields"></div>
+
+        <button onclick="saveSettingsFromModal()" class="w-full py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition">
+          ذخیره تنظیمات
+        </button>
+      `;
+      window._tempConnMode = cfg.mode;
+      window.renderSettingsModalFields();
+    }
+
+    window.renderSettingsModalFields = () => {
+      const cfg = getConnectionConfig();
+      const mode = window._tempConnMode || cfg.mode;
+      const box = document.getElementById('settings-extra-fields');
+      if (!box) return;
+      if (mode === 'custom_proxy') {
+        box.innerHTML = `
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">آدرس Proxy URL:</label>
+            <input id="input-custom-proxy" type="url" value="${cfg.customProxyUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec"
+              class="ltr-term w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-teal-500" />
+          </div>
+        `;
+      } else if (mode === 'direct_key') {
+        box.innerHTML = `
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">کلید Gemini API:</label>
+            <input id="input-direct-key" type="password" value="${cfg.directApiKey || ''}" placeholder="AIza..."
+              class="ltr-term w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-teal-500" />
+          </div>
+        `;
+      } else {
+        box.innerHTML = '';
+      }
+    };
+
+    window.saveSettingsFromModal = () => {
+      const cfg = getConnectionConfig();
+      const mode = window._tempConnMode || 'default_proxy';
+      const customProxyUrl = document.getElementById('input-custom-proxy')?.value?.trim() ?? cfg.customProxyUrl;
+      const directApiKey = document.getElementById('input-direct-key')?.value?.trim() ?? cfg.directApiKey;
+      saveConnectionConfig({ mode, customProxyUrl, directApiKey });
+      showToast('تنظیمات اتصال ذخیره شد!', 'success');
+      closeSettingsModal();
+    };
+
+    // =========================================================================
+    // 6. CHECKLIST AUTO-DETECTION
+    // =========================================================================
+    function updateChecklistHeuristics(text) {
+      const t = text.toLowerCase();
+      if (/(سلام|دانشجو|معرفی|دکتر .* هستم|اجازه|شرح حال)/.test(t)) state.checklist.intro = true;
+      if (/(چه مشکلی|چی شده|چطور میتونم|توضیح بدید|چی باعث شده)/.test(t)) state.checklist.openEnded = true;
+      if (/(اسم|نام|چند سالتون|شغل|متاهل|ساکن)/.test(t)) state.checklist.idCc = true;
+      if (/(از کی|چه زمانی|ناگهانی|شروع شد)/.test(t)) state.checklist.oldcarts_o = true;
+      if (/(کجا|محل|کدوم قسمت|سمت)/.test(t)) state.checklist.oldcarts_l = true;
+      if (/(چقدر طول|مدت|چند دقیقه|چند ساعت)/.test(t)) state.checklist.oldcarts_d = true;
+      if (/(چجوریه|کیفیت|فشارنده|تیز|ضربان|سوزشی|منظورتون)/.test(t)) state.checklist.oldcarts_c = true;
+      if (/(بدتر|تشدید|همراه|تهوع|استفراغ|تب|تعریق|عرق)/.test(t)) state.checklist.oldcarts_a = true;
+      if (/(بهتر|تسکین|انتشار|میزنه|پخش|فک|بازو)/.test(t)) state.checklist.oldcarts_r = true;
+      if (/(قبلا|سابقه|تکرار|سیر|تغییر|مهاجرت)/.test(t)) state.checklist.oldcarts_t = true;
+      if (/(شدت|از ده|از ۱۰|چقدر شدید)/.test(t)) state.checklist.oldcarts_s = true;
+      if (/(عرق سرد|تنگی نفس|سفتی گردن|تاری دید|غش|سنکوپ|ملنا|خون|کاهش وزن|مهاجرت)/.test(t)) state.checklist.redFlags = true;
+      if (/(بیماری|عمل|بستری|دارو|قرص|حساسیت|آلرژی|خانواده|پدر|مادر|سیگار|خواب|غذا|مسکن)/.test(t)) state.checklist.pastDrug = true;
+      if (/(سرفه|ادرار|اسهال|ورم|سردرد|سرگیجه|پوست|گلو|گوش)/.test(t)) state.checklist.ros = true;
+    }
+
+    // =========================================================================
+    // 7. ACTIONS & EVENT HANDLERS
+    // =========================================================================
+    window.openPamphlet = () => document.getElementById('pamphlet-modal').classList.remove('hidden');
+    window.closePamphlet = () => document.getElementById('pamphlet-modal').classList.add('hidden');
+
+    window.openApiModal = () => {
+      const inp = document.getElementById('custom-api-key-input');
+      if (inp) inp.value = localStorage.getItem(STORAGE_KEY_API) || '';
+      document.getElementById('api-modal').classList.remove('hidden');
+    };
+    window.closeApiModal = () => document.getElementById('api-modal').classList.add('hidden');
+
+    window.saveCustomApiKey = () => {
+      const inp = document.getElementById('custom-api-key-input');
+      const val = inp ? inp.value.trim() : '';
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_API, val);
+        showToast('کلید API اختصاصی با موفقیت ذخیره شد.', 'success');
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+        showToast('تنظیمات به حالت پیش‌فرض بازگشت.', 'info');
+      }
+      closeApiModal();
+    };
+
+    window.clearCustomApiKey = () => {
+      localStorage.removeItem(STORAGE_KEY_API);
+      const inp = document.getElementById('custom-api-key-input');
+      if (inp) inp.value = '';
+      showToast('کلید اختصاصی حذف شد.', 'info');
+      closeApiModal();
+    };
+
+    window.setOnboardingTab = (tab) => {
+      state.onboardingTab = tab;
+      render();
+    };
+
+    window.updateDraftProfile = (key, value) => {
+      state.draftProfile[key] = value;
+      if (key === 'name') {
+        const preview = document.getElementById('onboarding-avatar-preview');
+        if (preview) preview.innerHTML = getStudentSVG(state.draftProfile, 'w-40 h-40 mx-auto');
+      } else {
+        render();
+      }
+    };
+
+    window.startNewShift = () => {
+      const name = state.draftProfile.name.trim();
+      if (!name) {
+        showToast('لطفاً نام خود را وارد کنید تا روی روپوش ثبت شود!', 'warning');
+        return;
+      }
+      const saveCode = generateSaveCode();
+      state.profile = {
+        ...state.draftProfile,
+        name,
+        saveCode,
+        xp: 0,
+        level: 1,
+        completedCases: {},
+        badges: []
+      };
+      saveProfileLocally(state.profile);
+      showToast(`خوش آمدید دکتر ${name}! کد بازیابی شما: ${saveCode}`, 'success');
+      state.screen = 'ward';
+      render();
+    };
+
+    window.resumeWithCode = () => {
+      const code = state.resumeCodeInput.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('لطفاً کد بازیابی ۶ کاراکتری خود را وارد کنید.', 'warning');
+        return;
+      }
+      const loaded = loadProfileLocally(code);
+      if (loaded) {
+        state.profile = loaded;
+        showToast(`خوش برگشتید دکتر ${loaded.name}!`, 'success');
+        state.screen = 'ward';
+        render();
+      } else {
+        showToast('کد بازیابی در این مرورگر یافت نشد! می‌توانید شیفت جدید شروع کنید.', 'error');
+      }
+    };
+
+    window.copySaveCode = () => {
+      if (state.profile?.saveCode) copyTextToClipboard(state.profile.saveCode);
+    };
+
+    window.startPatientInterview = (patientId) => {
+      const patient = PATIENTS.find(p => p.id === patientId);
+      if (!patient) return;
+      state.activePatientId = patientId;
+      state.messages = [{ role: 'patient', text: patient.greeting }];
+      state.isSending = false;
+      state.isGettingHint = false;
+      state.rightPanelTab = 'sheet';
+      state.checklist = {
+        intro: false, openEnded: false, idCc: false,
+        oldcarts_o: false, oldcarts_l: false, oldcarts_d: false, oldcarts_c: false,
+        oldcarts_a: false, oldcarts_r: false, oldcarts_t: false, oldcarts_s: false,
+        redFlags: false, pastDrug: false, ros: false
+      };
+      state.sheet = {
+        idCc: '', soh: '', pi: '', pmh: '', dh: '', allergy: '', fh: '', psHx: '', ros: '', oral: ''
+      };
+      state.evaluationResult = null;
+      state.screen = 'exam';
+      render();
+    };
+
+    window.backToWard = () => {
+      state.screen = 'ward';
+      render();
+    };
+
+    window.toggleQuickChips = () => {
+      state.showQuickChips = !state.showQuickChips;
+      render();
+    };
+
+    window.setRightPanelTab = (tab) => {
+      state.rightPanelTab = tab;
+      render();
+    };
+
+    window.setChecklistMode = (mode) => {
+      state.checklistMode = mode;
+      render();
+    };
+
+    window.toggleChecklistItem = (key) => {
+      state.checklist[key] = !state.checklist[key];
+      render();
+    };
+
+    window.updateSheetField = (field, value) => {
+      state.sheet[field] = value;
+    };
+
+    window.useQuickChip = (text) => {
+      const input = document.getElementById('chat-input');
+      if (input) {
+        input.value = text.replace('[نام]', state.profile?.name || '');
+        input.focus();
+      }
+    };
+
+    window.sendChatMessage = async (e) => {
+      if (e) e.preventDefault();
+      if (state.isSending) return;
+      const input = document.getElementById('chat-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      const patient = PATIENTS.find(p => p.id === state.activePatientId);
+      if (!patient) return;
+
+      state.messages.push({ role: 'student', text });
+      updateChecklistHeuristics(text);
+      if (input) input.value = '';
+      state.isSending = true;
+      render();
+      scrollToBottomChat();
+
+      try {
+        const contents = buildValidGeminiContents(state.messages);
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: patient.systemPrompt }]
+          },
+          contents
+        };
+
+        const reply = await callGeminiAPI(payload);
+        state.messages.push({ role: 'patient', text: reply });
+      } catch (err) {
+        console.error("Patient chat error:", err);
+        showToast('خطا در ارتباط با بیمارنما. در صورت نیاز از ⚙️ تنظیمات API کلید خود را بررسی کنید.', 'error');
+        state.messages.push({ role: 'patient', text: 'ببخشید دکتر، صداتون یک لحظه قطع شد... میشه دوباره بپرسید؟' });
+      } finally {
+        state.isSending = false;
+        render();
+        scrollToBottomChat();
+      }
+    };
+
+    window.requestClinicalHint = async () => {
+      if (state.isGettingHint || state.isSending) return;
+      const patient = PATIENTS.find(p => p.id === state.activePatientId);
+      if (!patient) return;
+
+      state.isGettingHint = true;
+      render();
+      scrollToBottomChat();
+
+      try {
+        const transcript = state.messages
+          .filter(m => m.role !== 'hint')
+          .map(m => `${m.role === 'student' ? 'دانشجو' : 'بیمار'}: ${m.text}`)
+          .join('\n');
+
+        const prompt = `تو مربی بالینی مهربان دانشگاه علوم پزشکی شیراز (SUMS) هستی. دانشجو در حال شرح‌حال‌گیری از بیمار «${patient.name}» با شکایت «${patient.cc}» است.
+متن مصاحبه تا الان:
+${transcript}
+
+فقط ۱ راهنمایی کوتاه و کاربردی (حداکثر ۲ جمله به فارسی) به دانشجو بده که قدم بعدی هوشمندانه‌اش چه باشد (بدون لو دادن تشخیص یا جواب بیمار). به اصول SUMS مثل Setting the Stage، سوالات Open->Closed، OLDCARTS، قانون T، Clarification یا Red Flags اشاره کن.`;
+
+        const hintText = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        });
+        state.messages.push({ role: 'hint', text: hintText });
+      } catch (err) {
+        showToast('دریافت راهنمایی با خطا مواجه شد.', 'warning');
+      } finally {
+        state.isGettingHint = false;
+        render();
+        scrollToBottomChat();
+      }
+    };
+
+    window.finishAndEvaluate = async () => {
+      const studentTurns = state.messages.filter(m => m.role === 'student').length;
+      if (studentTurns < 2) {
+        showToast('لطفاً حداقل ۲ سوال از بیمار بپرسید و سپس به استاد ارائه دهید!', 'warning');
+        return;
+      }
+
+      const patient = PATIENTS.find(p => p.id === state.activePatientId);
+      state.screen = 'evaluation';
+      state.isEvaluating = true;
+      state.evaluationResult = null;
+      render();
+
+      const transcript = state.messages
+        .filter(m => m.role !== 'hint')
+        .map(m => `${m.role === 'student' ? 'دانشجو' : 'بیمار'}: ${m.text}`)
+        .join('\n');
+
+      const sheetSummary = `
+ID & CC: ${state.sheet.idCc || 'خالی'}
+SOH & Reliability: ${state.sheet.soh || 'خالی'}
+PI: ${state.sheet.pi || 'خالی'}
+P. Hx & H. Ad: ${state.sheet.pmh || 'خالی'}
+D. Hx & Addiction: ${state.sheet.dh || 'خالی'}
+Allergy: ${state.sheet.allergy || 'خالی'}
+F. Hx: ${state.sheet.fh || 'خالی'}
+P&S Hx: ${state.sheet.psHx || 'خالی'}
+ROS: ${state.sheet.ros || 'خالی'}
+ارائه شفاهی ۳۰ ثانیه‌ای: ${state.sheet.oral || 'خالی'}
+      `;
+
+      const evalPrompt = `تو استاد بالینی باسابقه و دلسوز دانشگاه علوم پزشکی شیراز (SUMS) هستی و بر اساس استانداردهای SUMS و رفرنس Bates به دانشجو (دکتر ${state.profile.name}) نمره می‌دهی.
+
+اطلاعات کیس بیمار:
+${patient.systemPrompt}
+
+متن مصاحبه دانشجو با بیمار:
+${transcript}
+
+برگه شرح‌حال پر شده توسط دانشجو:
+${sheetSummary}
+
+لطفاً ارزیابی دقیق و آموزشی خود را صرفاً به زبان فارسی و در قالب JSON با کلیدهای زیر برگردان:
+{
+  "totalScore": عدد صحیح از 0 تا 100,
+  "communicationScore": عدد صحیح از 0 تا 20 (ارتباط و Setting the Stage),
+  "questioningScore": عدد صحیح از 0 تا 20 (تکنیک Open->Closed و Clarification),
+  "oldcartsScore": عدد صحیح از 0 تا 20 (OLDCARTS و قانون T),
+  "redFlagsScore": عدد صحیح از 0 تا 20 (کشف Red Flags),
+  "formScore": عدد صحیح از 0 تا 20 (تکمیل برگه SUMS و ارائه شفاهی),
+  "attendingComment": "پاراگراف کوتاه نظر استاد",
+  "strengths": ["نقطه قوت ۱", "نقطه قوت ۲"],
+  "missedItems": ["مورد جاافتاده ۱", "مورد جاافتاده ۲"],
+  "goldenPearls": ["نکته طلایی بالینی ۱", "نکته طلایی بالینی ۲"]
+}`;
+
+      try {
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: evalPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json"
+          }
+        };
+
+        const rawJson = await callGeminiAPI(payload);
+        const result = safeParseJSON(rawJson);
+
+        const totalScore = Math.max(0, Math.min(100, Number(result.totalScore) || 0));
+        result.totalScore = totalScore;
+
+        const xpEarned = Math.max(30, Math.round(totalScore * 1.5));
+        const prevBest = state.profile.completedCases[patient.id]?.bestScore || 0;
+        const attempts = (state.profile.completedCases[patient.id]?.attempts || 0) + 1;
+
+        state.profile.completedCases[patient.id] = {
+          bestScore: Math.max(prevBest, totalScore),
+          attempts
+        };
+        state.profile.xp += xpEarned;
+        state.profile.level = Math.floor(state.profile.xp / 250) + 1;
+
+        const newlyUnlocked = [];
+        const addBadge = (id) => {
+          if (!state.profile.badges.includes(id)) {
+            state.profile.badges.push(id);
+            newlyUnlocked.push(id);
+          }
+        };
+
+        addBadge('first_case');
+        if (totalScore >= 80) addBadge('oldcarts_master');
+        if ((Number(result.redFlagsScore) || 0) >= 15) addBadge('redflag_hunter');
+        if (patient.id === 'kazem' || patient.id === 'batool') addBadge('shirazi_friend');
+        if (Object.keys(state.profile.completedCases).length >= 3) addBadge('all_rounder');
+
+        result.xpEarned = xpEarned;
+        result.newlyUnlocked = newlyUnlocked;
+        state.evaluationResult = result;
+
+        saveProfileLocally(state.profile);
+      } catch (err) {
+        console.error("Evaluation error:", err);
+        showToast('خطا در دریافت ارزیابی استاد. لطفاً دوباره امتحان کنید.', 'error');
+        state.screen = 'exam';
+      } finally {
+        state.isEvaluating = false;
+        render();
+      }
+    };
+
+    function scrollToBottomChat() {
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 50);
+    }
+
+    // =========================================================================
+    // 8. RENDER FUNCTIONS
+    // =========================================================================
+    function renderOnboarding() {
+      const d = state.draftProfile;
+      const stethColors = [
+        { hex: '#18181b', label: 'مشکی کلاسیک' },
+        { hex: '#0d9488', label: 'سبز جراحی' },
+        { hex: '#0284c7', label: 'آبی آسمانی' },
+        { hex: '#9f1239', label: 'زرشکی' },
+        { hex: '#7c3aed', label: 'بنفش' },
+        { hex: '#e11d48', label: 'رزگلد / صورتی' }
+      ];
+      const hijabColors = [
+        { hex: '#0284c7', label: 'آبی' },
+        { hex: '#0f172a', label: 'مشکی رسمی' },
+        { hex: '#0f766e', label: 'سبز پزشکی' },
+        { hex: '#475569', label: 'طوسی' },
+        { hex: '#7c3aed', label: 'بنفش' }
+      ];
+
+      return `
+        <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <div class="glass-card rounded-3xl shadow-xl w-full max-w-2xl overflow-hidden">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-l from-teal-700 via-teal-600 to-sky-700 text-white p-6 text-center relative overflow-hidden">
+              <button onclick="openSettingsModal()" title="تنظیمات اتصال" class="absolute top-3 left-3 flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>⚙️ اتصال آماده</span>
+              </button>
+              <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-medium mb-3">
+                <span>🏥</span>
+                <span>دانشگاه علوم پزشکی شیراز</span>
+                <span class="ltr-term bg-white/20 px-1.5 py-0.5 rounded text-[11px]">SUMS</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">سامانه تمرین شرح‌حال‌گیری بالینی</h1>
+              <p class="text-teal-100 text-xs sm:text-sm mt-1.5">شبیه‌ساز هوشمند بیمارنما و ارزیابی استاد بالینی ویژه دانشجویان پزشکی</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50/70 p-2 gap-2">
+              <button onclick="setOnboardingTab('new')" class="flex-1 py-2.5 rounded-2xl text-sm font-bold transition ${state.onboardingTab === 'new' ? 'bg-white text-teal-700 shadow-sm border border-teal-100' : 'text-slate-500 hover:text-slate-700'}">
+                🩺 شروع شیفت جدید
+              </button>
+              <button onclick="setOnboardingTab('resume')" class="flex-1 py-2.5 rounded-2xl text-sm font-bold transition ${state.onboardingTab === 'resume' ? 'bg-white text-teal-700 shadow-sm border border-teal-100' : 'text-slate-500 hover:text-slate-700'}">
+                🔑 ورود با کد بازیابی
+              </button>
+            </div>
+
+            <div class="p-6">
+              ${state.onboardingTab === 'new' ? `
+                <div class="grid md:grid-cols-2 gap-6 items-center">
+                  <!-- Live Avatar Preview -->
+                  <div class="bg-gradient-to-b from-sky-50 to-teal-50/70 border border-teal-100 rounded-3xl p-5 text-center">
+                    <div id="onboarding-avatar-preview" class="animate-float">
+                      ${getStudentSVG(d, 'w-40 h-40 mx-auto')}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">پیش‌نمایش کاراکتر و اتیکت روپوش شما</p>
+                  </div>
+
+                  <!-- Form Controls -->
+                  <div class="space-y-4">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5">نام و نام خانوادگی دانشجو</label>
+                      <input type="text" value="${d.name}" oninput="updateDraftProfile('name', this.value)"
+                        placeholder="مثلاً: سارا کریمی یا علی رضایی"
+                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm transition" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5">جنسیت</label>
+                      <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="updateDraftProfile('gender', 'male')"
+                          class="py-2 rounded-xl border text-xs font-bold transition ${d.gender === 'male' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                          👨‍⚕️ آقا
+                        </button>
+                        <button type="button" onclick="updateDraftProfile('gender', 'female')"
+                          class="py-2 rounded-xl border text-xs font-bold transition ${d.gender === 'female' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                          👩‍⚕️ خانم
+                        </button>
+                      </div>
+                    </div>
+
+                    ${d.gender === 'female' ? `
+                      <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">رنگ مقنعه</label>
+                        <div class="flex items-center gap-2">
+                          ${hijabColors.map(c => `
+                            <button type="button" title="${c.label}" onclick="updateDraftProfile('hijabColor', '${c.hex}')"
+                              class="w-7 h-7 rounded-full border-2 transition transform hover:scale-110 ${d.hijabColor === c.hex ? 'border-slate-900 scale-110 ring-2 ring-teal-300' : 'border-white shadow'}"
+                              style="background-color: ${c.hex};"></button>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200">
+                      <span class="text-xs font-bold text-slate-700">👓 عینک پزشکی</span>
+                      <button type="button" onclick="updateDraftProfile('glasses', ${!d.glasses})"
+                        class="px-3 py-1 rounded-xl text-xs font-bold transition ${d.glasses ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'}">
+                        ${d.glasses ? 'دارد' : 'ندارد'}
+                      </button>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5">رنگ گوشی پزشکی (<span class="ltr-term">Stethoscope</span>)</label>
+                      <div class="flex flex-wrap items-center gap-2.5">
+                        ${stethColors.map(c => `
+                          <button type="button" title="${c.label}" onclick="updateDraftProfile('stethColor', '${c.hex}')"
+                            class="w-8 h-8 rounded-full border-2 transition transform hover:scale-110 ${d.stethColor === c.hex ? 'border-teal-600 scale-110 ring-2 ring-teal-300' : 'border-white shadow'}"
+                            style="background-color: ${c.hex};"></button>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <button onclick="startNewShift()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition">
+                      پوشیدن روپوش و ورود به بخش 🏥
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="max-w-sm mx-auto text-center space-y-4 py-4">
+                  <div class="text-4xl">🔑</div>
+                  <h3 class="font-bold text-slate-800">ادامه شیفت قبلی</h3>
+                  <p class="text-xs text-slate-500 leading-6">کد بازیابی ۶ کاراکتری خود را وارد کنید تا امتیازات، نشان‌ها و بیماران تکمیل‌شده شما بازیابی شود.</p>
+                  <input type="text" maxlength="6" value="${state.resumeCodeInput}"
+                    oninput="state.resumeCodeInput = this.value.toUpperCase()"
+                    placeholder="مثلاً: A7K9P2"
+                    class="ltr-term w-full text-center tracking-widest uppercase text-lg font-extrabold px-4 py-3 rounded-2xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none" />
+                  <button onclick="resumeWithCode()" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
+                    ورود و بازیابی پرونده
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWard() {
+      const p = state.profile;
+      const xpInLevel = p.xp % 250;
+      const xpPercent = Math.min(100, Math.round((xpInLevel / 250) * 100));
+      const rankTitle = getStudentRank(p.level);
+
+      return `
+        <div class="max-w-6xl mx-auto w-full p-4 sm:p-6 space-y-6">
+          <!-- Top Student Profile Header -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 w-full md:w-auto">
+              ${getStudentSVG(p, 'w-24 h-24 shrink-0')}
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">دکتر ${p.name}</h2>
+                  <span class="bg-teal-100 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-full">سطح ${toPersianNum(p.level)} • ${rankTitle}</span>
+                </div>
+                <div class="mt-2.5 w-full sm:w-64">
+                  <div class="flex justify-between text-[11px] text-slate-500 font-medium mb-1">
+                    <span>امتیاز تجربه (XP): ${toPersianNum(p.xp)}</span>
+                    <span>تا سطح بعدی: ${toPersianNum(250 - xpInLevel)}</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-l from-teal-500 to-sky-500 rounded-full transition-all duration-500" style="width: ${xpPercent}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2.5 w-full md:w-auto">
+              <div class="flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-2 rounded-2xl">
+                <span class="text-xs text-slate-500">کد بازیابی:</span>
+                <span class="ltr-term font-extrabold text-teal-700 tracking-wider text-sm">${p.saveCode}</span>
+                <button onclick="copySaveCode()" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2 py-1 rounded-xl font-bold transition">کپی</button>
+              </div>
+              <button onclick="openSettingsModal()" class="px-3 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>⚙️ اتصال</span>
+              </button>
+              <button onclick="openPamphlet()" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                <span>📘</span>
+                <span>پمفلت جیبی SUMS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Badges Row -->
+          <div class="glass-card rounded-3xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 mb-3">نشان‌های افتخار بالینی شما:</div>
+            <div class="flex flex-wrap gap-2.5">
+              ${BADGES_CATALOG.map(b => {
+                const unlocked = p.badges.includes(b.id);
+                return `
+                  <div title="${b.desc}" class="flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs transition ${unlocked ? 'bg-amber-50 border-amber-200 text-amber-900 font-bold shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 grayscale'}">
+                    <span class="text-base">${b.icon}</span>
+                    <span>${b.title}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Ward Title -->
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-800">🏥 بخش آموزشی و درمانگاه شبیه‌سازی‌شده SUMS</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">یکی از بیماران زیر را انتخاب کنید، شرح‌حال بگیرید و به استاد بالینی ارائه دهید.</p>
+          </div>
+
+          <!-- 5 Patients Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${PATIENTS.map(pt => {
+              const rec = p.completedCases[pt.id];
+              return `
+                <div class="glass-card rounded-3xl p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between border border-slate-200/80">
+                  <div>
+                    <div class="flex items-start justify-between gap-3">
+                      ${getPatientSVG(pt.id, 'w-24 h-24 shrink-0')}
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                          <h3 class="font-extrabold text-slate-800 text-base">${pt.name}</h3>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${pt.difficultyColor}">${pt.difficulty}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${pt.age} • ${pt.role}</p>
+                        <p class="text-[11px] text-teal-700 bg-teal-50 inline-block px-2 py-0.5 rounded-lg mt-1.5 font-medium">${pt.personality}</p>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                      <div class="text-[11px] text-slate-400 font-bold">شکایت اصلی (<span class="ltr-term">CC</span>):</div>
+                      <div class="text-sm font-bold text-slate-800 mt-0.5">${pt.cc}</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 mt-3">
+                      ${pt.focusTags.map(tag => `<span class="text-[11px] bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-lg font-medium">${tag}</span>`).join('')}
+                    </div>
+                  </div>
+
+                  <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    ${rec ? `
+                      <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl">
+                        ✅ بهترین نمره: ${toPersianNum(rec.bestScore)}/۱۰۰
+                      </span>
+                    ` : `
+                      <span class="text-xs text-slate-400">هنوز ویزیت نشده</span>
+                    `}
+                    <button onclick="startPatientInterview('${pt.id}')" class="px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                      شروع مصاحبه 🩺
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExamRoom() {
+      const patient = PATIENTS.find(p => p.id === state.activePatientId);
+      if (!patient) return '';
+
+      const quickChips = [
+        'سلام، من دکتر [نام] دانشجوی پزشکی هستم. اومدم با اجازه‌تون یه شرح‌حال ازتون بگیرم. چه مشکلی باعث شده امروز تشریف بیارید؟',
+        'دقیقاً از کی و چجوری این مشکل شروع شد؟',
+        'میشه کیفیت و شدت درد یا علامت رو از ۱ تا ۱۰ توصیف کنید؟',
+        'چه چیزهایی بدترش می‌کنه و چه چیزهایی بهترش می‌کنه؟ علائم همراه چطور؟',
+        'سابقه بیماری خاصی دارید یا دارویی مصرف می‌کنید؟ حساسیت دارویی چطور؟'
+      ];
+
+      const checklistItems = [
+        { key: 'intro', label: 'معرفی خود و ایجاد ارتباط (Setting the Stage)' },
+        { key: 'openEnded', label: 'شروع با سوال باز (Open-ended)' },
+        { key: 'idCc', label: 'مشخصات فردی و شکایت اصلی (ID & CC)' },
+        { key: 'oldcarts_o', label: 'O - شروع (Onset)' },
+        { key: 'oldcarts_l', label: 'L - محل (Location)' },
+        { key: 'oldcarts_d', label: 'D - مدت زمان (Duration)' },
+        { key: 'oldcarts_c', label: 'C - کیفیت (Character)' },
+        { key: 'oldcarts_a', label: 'A - عوامل تشدیدکننده و همراه (Aggravating/Associated)' },
+        { key: 'oldcarts_r', label: 'R - عوامل تسکین‌دهنده و انتشار (Relieving/Radiation)' },
+        { key: 'oldcarts_t', label: 'T - سیر زمانی و اپیزودهای قبلی (Timing)' },
+        { key: 'oldcarts_s', label: 'S - شدت (Severity)' },
+        { key: 'redFlags', label: 'بررسی علائم هشدار (Red Flags)' },
+        { key: 'pastDrug', label: 'سوابق بیماری، دارو، حساسیت و خانواده (PMH/DH/FH/P&S)' },
+        { key: 'ros', label: 'مرور سیستم‌ها (ROS)' }
+      ];
+
+      const doneCount = Object.values(state.checklist).filter(Boolean).length;
+
+      return `
+        <div class="max-w-7xl mx-auto w-full p-3 sm:p-5 space-y-4">
+          <!-- Top Bar -->
+          <div class="glass-card rounded-3xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button onclick="backToWard()" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                ← بازگشت به بخش
+              </button>
+              <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+              <div class="text-sm font-extrabold text-slate-800">${patient.name} <span class="text-xs font-normal text-slate-500">(${patient.age})</span></div>
+            </div>
+
+            <!-- Future-Ready Clinical Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold shadow-sm">
+                ۱. شرح‌حال (<span class="ltr-term">History</span>)
+              </span>
+              <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 font-medium cursor-not-allowed flex items-center gap-1">
+                <span>🔒 ۲. معاینه (<span class="ltr-term">Ph. Ex</span>)</span>
+                <span class="text-[10px] bg-slate-200 text-slate-500 px-1.5 rounded">به‌زودی</span>
+              </span>
+              <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 font-medium cursor-not-allowed hidden md:flex items-center gap-1">
+                <span>🔒 ۳. آزمایش‌ها (<span class="ltr-term">Lab</span>)</span>
+                <span class="text-[10px] bg-slate-200 text-slate-500 px-1.5 rounded">به‌زودی</span>
+              </span>
+              <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 font-medium cursor-not-allowed hidden lg:flex items-center gap-1">
+                <span>🔒 ۴. تشخیص (<span class="ltr-term">DDx</span>)</span>
+                <span class="text-[10px] bg-slate-200 text-slate-500 px-1.5 rounded">به‌زودی</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openPamphlet()" class="px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition">
+                📘 پمفلت
+              </button>
+              <button onclick="openApiModal()" title="تنظیمات API" class="p-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                ⚙️
+              </button>
+              <button onclick="finishAndEvaluate()" class="px-4 py-2 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-md transition">
+                🎓 پایان و ارائه به استاد
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Hospital Room Header + Live Bedside Vital Signs Monitor -->
+          <div class="glass-card rounded-3xl p-4 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-7 flex items-center justify-around bg-gradient-to-l from-sky-50/85 to-teal-50/70 rounded-2xl p-3 border border-teal-100/80">
+              <div class="text-center">
+                <div class="relative inline-block">
+                  ${getPatientSVG(patient.id, 'w-24 h-24')}
+                  <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${state.isSending ? 'bg-amber-400 animate-ping' : 'bg-emerald-500'}"></span>
+                </div>
+                <div class="text-xs font-extrabold text-slate-800 mt-1">${patient.name}</div>
+                <div class="text-[10px] text-slate-500">${state.isSending ? 'در حال پاسخگویی...' : patient.wardBed}</div>
+              </div>
+
+              <div class="text-center px-2">
+                <div class="text-xs font-bold text-teal-700 bg-white/95 px-3.5 py-1.5 rounded-full border border-teal-100 shadow-sm">
+                  اتاق مصاحبه بالینی
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1.5">بیمارستان آموزشی SUMS</div>
+              </div>
+
+              <div class="text-center">
+                ${getStudentSVG(state.profile, 'w-24 h-24')}
+                <div class="text-xs font-extrabold text-slate-800 mt-1">دکتر ${state.profile.name}</div>
+                <div class="text-[10px] text-teal-600 font-medium">${getStudentRank(state.profile.level)}</div>
+              </div>
+            </div>
+
+            <!-- Live Bedside Vital Signs Monitor -->
+            <div class="lg:col-span-5">
+              <div class="vital-monitor rounded-2xl p-3.5 text-white">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse-beat"></span>
+                    <span>مانیتور علائم حیاتی (<span class="ltr-term">V/S</span>)</span>
+                  </div>
+                  <span class="ltr-term text-[10px] text-emerald-300/80 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">LIVE ECG</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 text-center ltr-term w-full">
+                  <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div class="text-[10px] text-sky-300">BP</div>
+                    <div class="text-xs font-bold text-white mt-0.5">${patient.vitals.bp}</div>
+                  </div>
+                  <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div class="text-[10px] text-emerald-300">PR</div>
+                    <div class="text-xs font-bold text-emerald-400 mt-0.5">${patient.vitals.pr}</div>
+                  </div>
+                  <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div class="text-[10px] text-amber-300">RR</div>
+                    <div class="text-xs font-bold text-amber-300 mt-0.5">${patient.vitals.rr}</div>
+                  </div>
+                  <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div class="text-[10px] text-rose-300">Temp</div>
+                    <div class="text-xs font-bold text-rose-300 mt-0.5">${patient.vitals.temp}</div>
+                  </div>
+                  <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div class="text-[10px] text-cyan-300">SpO2</div>
+                    <div class="text-xs font-bold text-cyan-300 mt-0.5">${patient.vitals.spo2}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Split Workspace: Chat + Official SUMS Sheet / Checklist -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left/Primary: Live Patient Chat -->
+            <div class="lg:col-span-7 glass-card rounded-3xl shadow-sm flex flex-col h-[560px] overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div class="text-xs sm:text-sm font-bold text-slate-700">💬 گفتگوی زنده با بیمار</div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleQuickChips()" class="text-[11px] px-2.5 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition">
+                    ${state.showQuickChips ? 'مخفی کردن پیشنهادها' : 'نمایش پیشنهادها'}
+                  </button>
+                  <button onclick="requestClinicalHint()" ${state.isGettingHint ? 'disabled' : ''} class="text-[11px] px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition flex items-center gap-1">
+                    <span>💡</span>
+                    <span>${state.isGettingHint ? 'در حال فکر...' : 'راهنمای مربی'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Messages Area -->
+              <div id="chat-messages-box" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3">
+                ${state.messages.map(m => {
+                  if (m.role === 'hint') {
+                    return `
+                      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 text-xs leading-6 flex items-start gap-2">
+                        <span class="text-base">💡</span>
+                        <div><strong class="block mb-0.5">راهنمای مربی بالینی:</strong>${m.text}</div>
+                      </div>
+                    `;
+                  }
+                  const isStudent = m.role === 'student';
+                  return `
+                    <div class="flex ${isStudent ? 'justify-start' : 'justify-end'}">
+                      <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-6 shadow-sm ${
+                        isStudent
+                          ? 'bg-teal-600 text-white rounded-tr-sm'
+                          : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'
+                      }">
+                        <div class="text-[10px] font-bold mb-1 ${isStudent ? 'text-teal-100' : 'text-sky-600'}">
+                          ${isStudent ? `دکتر ${state.profile.name}` : patient.name}
+                        </div>
+                        <div>${m.text}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+
+                ${state.isSending ? `
+                  <div class="flex justify-end">
+                    <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 text-xs text-slate-500 flex items-center gap-2">
+                      <span class="w-2 h-2 bg-teal-500 rounded-full animate-bounce"></span>
+                      <span>${patient.name} در حال صحبت است...</span>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Optional Quick Starter Chips -->
+              ${state.showQuickChips ? `
+                <div class="px-3 py-2 bg-slate-50/80 border-t border-slate-100 flex gap-1.5 overflow-x-auto custom-scroll">
+                  ${quickChips.map(ch => `
+                    <button type="button" onclick="useQuickChip('${ch.replace(/'/g, "\\'")}')" class="shrink-0 text-[11px] bg-white hover:bg-teal-50 text-slate-600 hover:text-teal-800 border border-slate-200 px-2.5 py-1.5 rounded-xl transition">
+                      ${ch.length > 42 ? ch.slice(0, 42) + '…' : ch}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Input Bar -->
+              <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                <input id="chat-input" type="text" autocomplete="off" placeholder="سوال خود را از بیمار بپرسید..."
+                  class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 outline-none text-xs sm:text-sm transition" />
+                <button type="submit" ${state.isSending ? 'disabled' : ''} class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                  ارسال
+                </button>
+              </form>
+            </div>
+
+            <!-- Right/Secondary: Official SUMS Sheet & Live Checklist -->
+            <div class="lg:col-span-5 glass-card rounded-3xl shadow-sm flex flex-col h-[560px] overflow-hidden">
+              <div class="p-2 bg-slate-50/80 border-b border-slate-200 flex gap-1.5">
+                <button onclick="setRightPanelTab('sheet')" class="flex-1 py-2 rounded-2xl text-xs font-bold transition ${state.rightPanelTab === 'sheet' ? 'bg-white text-teal-700 shadow-sm border border-teal-100' : 'text-slate-500 hover:text-slate-700'}">
+                  📋 برگه شرح‌حال SUMS
+                </button>
+                <button onclick="setRightPanelTab('checklist')" class="flex-1 py-2 rounded-2xl text-xs font-bold transition ${state.rightPanelTab === 'checklist' ? 'bg-white text-teal-700 shadow-sm border border-teal-100' : 'text-slate-500 hover:text-slate-700'}">
+                  ✅ چک‌لیست (${toPersianNum(doneCount)}/${toPersianNum(checklistItems.length)})
+                </button>
+              </div>
+
+              ${state.rightPanelTab === 'sheet' ? `
+                <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3 text-xs">
+                  <div class="bg-teal-50 border border-teal-100 rounded-2xl p-2.5 text-teal-900 text-[11px]">
+                    یادداشت‌های شما در این برگه هنگام <strong>ارائه به استاد</strong> ارزیابی می‌شود.
+                  </div>
+                  ${[
+                    { key: 'idCc', label: 'مشخصات و شکایت اصلی', en: 'ID & CC', rows: 2, ph: 'نام، سن، شغل، وضعیت تاهل و شکایت اصلی بیمار...' },
+                    { key: 'soh', label: 'منبع شرح‌حال و میزان اعتماد', en: 'SOH & Reliability', rows: 1, ph: 'مثلاً: خود بیمار / مادر بیمار، هوشیار و قابل اعتماد' },
+                    { key: 'pi', label: 'بیماری فعلی (OLDCARTS و سیر زمانی)', en: 'Present Illness', rows: 3, ph: 'شرح دقیق OLDCARTS، سیر زمانی و Red Flags...' },
+                    { key: 'pmh', label: 'سوابق بیماری، بستری و جراحی', en: 'P. Hx & H. Ad', rows: 2, ph: 'دیابت، فشار خون، بستری یا عمل جراحی قبلی...' },
+                    { key: 'dh', label: 'داروهای مصرفی و اعتیاد', en: 'D. Hx & Addiction', rows: 2, ph: 'نام داروها، دوز، نظم مصرف، سیگار/الکل...' },
+                    { key: 'allergy', label: 'حساسیت دارویی یا غذایی', en: 'Allergy', rows: 1, ph: 'مثلاً: حساسیت به پنی‌سیلین / ندارد' },
+                    { key: 'fh', label: 'سابقه خانوادگی', en: 'F. Hx', rows: 1, ph: 'بیماری‌های قلبی، دیابت، میگرن در خانواده...' },
+                    { key: 'psHx', label: 'سابقه فردی و اجتماعی', en: 'P&S Hx', rows: 2, ph: 'سبک زندگی، خواب، تغذیه، استرس، شغل...' },
+                    { key: 'ros', label: 'مرور سیستم‌ها', en: 'ROS', rows: 2, ph: 'نکات مثبت و منفی مهم در سایر سیستم‌ها...' },
+                    { key: 'oral', label: 'ارائه شفاهی ۳۰ ثانیه‌ای به استاد', en: 'Oral Presentation', rows: 2, ph: 'خلاصه یک‌پاراگرافی و منسجم برای ارائه به اتندینگ...' }
+                  ].map(f => `
+                    <div>
+                      <label class="flex items-center justify-between font-bold text-slate-700 mb-1">
+                        <span>${f.label}</span>
+                        <span class="ltr-term text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">${f.en}</span>
+                      </label>
+                      <textarea rows="${f.rows}" oninput="updateSheetField('${f.key}', this.value)" placeholder="${f.ph}"
+                        class="w-full p-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none text-xs leading-5 transition">${state.sheet[f.key]}</textarea>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3">
+                  <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">حالت نمایش چک‌لیست:</span>
+                    <div class="flex gap-1">
+                      <button onclick="setChecklistMode('learning')" class="px-2.5 py-1 rounded-xl font-bold transition ${state.checklistMode === 'learning' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600'}">آموزشی</button>
+                      <button onclick="setChecklistMode('exam')" class="px-2.5 py-1 rounded-xl font-bold transition ${state.checklistMode === 'exam' ? 'bg-rose-600 text-white' : 'bg-white text-slate-600'}">آزمون (مخفی)</button>
+                    </div>
+                  </div>
+
+                  ${state.checklistMode === 'exam' ? `
+                    <div class="text-center py-12 px-4 text-slate-500 text-xs leading-6">
+                      <div class="text-3xl mb-2">🎯</div>
+                      <strong>حالت آزمون فعال است!</strong><br/>
+                      چک‌لیست مخفی شده تا مثل امتحان واقعی OSCE روی حافظه و مهارت بالینی خودتان تکیه کنید.
+                    </div>
+                  ` : `
+                    <div class="space-y-1.5">
+                      ${checklistItems.map(item => {
+                        const checked = state.checklist[item.key];
+                        return `
+                          <button onclick="toggleChecklistItem('${item.key}')" class="w-full flex items-center gap-2.5 p-2.5 rounded-xl border text-right text-xs transition ${checked ? 'bg-emerald-50 border-emerald-200 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                            <span class="w-5 h-5 rounded-lg flex items-center justify-center text-[11px] shrink-0 ${checked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
+                              ${checked ? '✓' : ''}
+                            </span>
+                            <span>${item.label}</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEvaluation() {
+      const patient = PATIENTS.find(p => p.id === state.activePatientId);
+
+      if (state.isEvaluating) {
+        return `
+          <div class="flex-1 flex items-center justify-center p-6">
+            <div class="glass-card rounded-3xl p-8 max-w-md w-full text-center space-y-4 shadow-xl">
+              <div class="w-16 h-16 border-4 border-teal-200 border-t-teal-600 rounded-full animate-spin mx-auto"></div>
+              <h2 class="text-lg font-extrabold text-slate-800">استاد بالینی در حال بررسی پرونده شماست...</h2>
+              <p class="text-xs text-slate-500 leading-6">
+                در حال ارزیابی متن مصاحبه با ${patient?.name || 'بیمار'} و برگه شرح‌حال شما بر اساس استانداردهای دانشگاه علوم پزشکی شیراز (SUMS)...
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      const r = state.evaluationResult;
+      if (!r) return '';
+
+      const scoreColor = r.totalScore >= 80 ? 'text-emerald-600' : r.totalScore >= 60 ? 'text-amber-600' : 'text-rose-600';
+
+      return `
+        <div class="max-w-4xl mx-auto w-full p-4 sm:p-6 space-y-5">
+          <div class="glass-card rounded-3xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-l from-teal-700 to-sky-700 text-white p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <div class="text-xs text-teal-100 font-medium">کارنامه ارزیابی استاد بالینی SUMS</div>
+                <h1 class="text-xl sm:text-2xl font-extrabold mt-1">نتیجه ویزیت ${patient?.name}</h1>
+                <p class="text-xs text-teal-100 mt-1">دکتر ${state.profile.name} • +${toPersianNum(r.xpEarned)} XP کسب شد!</p>
+              </div>
+              <div class="bg-white rounded-3xl px-6 py-3 text-center shadow-lg">
+                <div class="text-[11px] font-bold text-slate-400">نمره کل</div>
+                <div class="text-3xl font-black ${scoreColor}">${toPersianNum(r.totalScore)}<span class="text-sm text-slate-400 font-bold">/۱۰۰</span></div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+              <!-- Newly Unlocked Badges -->
+              ${r.newlyUnlocked && r.newlyUnlocked.length > 0 ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+                  <span class="text-sm font-extrabold text-amber-900">🎉 نشان جدید باز شد:</span>
+                  ${r.newlyUnlocked.map(id => {
+                    const b = BADGES_CATALOG.find(x => x.id === id);
+                    return b ? `<span class="bg-white border border-amber-300 px-3 py-1 rounded-xl text-xs font-bold text-amber-900 shadow-sm">${b.icon} ${b.title}</span>` : '';
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Attending Note -->
+              <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4">
+                <div class="text-xs font-extrabold text-sky-900 mb-1.5">👨‍⚕️ نظر استاد بالینی:</div>
+                <p class="text-sm text-slate-700 leading-7">${r.attendingComment || ''}</p>
+              </div>
+
+              <!-- 5 Sub-Scores -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${[
+                  { label: 'ارتباط و شروع (Setting the Stage)', val: r.communicationScore || 0, color: 'bg-teal-500' },
+                  { label: 'تکنیک پرسش (Open→Closed)', val: r.questioningScore || 0, color: 'bg-sky-500' },
+                  { label: 'OLDCARTS و قانون T', val: r.oldcartsScore || 0, color: 'bg-cyan-500' },
+                  { label: 'کشف علائم هشدار (Red Flags)', val: r.redFlagsScore || 0, color: 'bg-rose-500' },
+                  { label: 'تکمیل برگه SUMS و ارائه', val: r.formScore || 0, color: 'bg-indigo-500' }
+                ].map(item => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                    <div class="flex justify-between text-xs font-bold text-slate-700 mb-2">
+                      <span>${item.label}</span>
+                      <span>${toPersianNum(item.val)} / ۲۰</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full ${item.color} rounded-full" style="width: ${Math.min(100, (item.val / 20) * 100)}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Strengths & Missed -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                  <h3 class="text-sm font-extrabold text-emerald-900 mb-2">✨ نقاط قوت شما</h3>
+                  <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-700 leading-6">
+                    ${(r.strengths || []).map(s => `<li>${s}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4">
+                  <h3 class="text-sm font-extrabold text-rose-900 mb-2">🚩 موارد و سوالات جاافتاده</h3>
+                  <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-700 leading-6">
+                    ${(r.missedItems || []).map(m => `<li>${m}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Golden Pearls -->
+              <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                <h3 class="text-sm font-extrabold text-amber-900 mb-2">💎 نکات طلایی بالینی (Clinical Pearls)</h3>
+                <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-700 leading-6">
+                  ${(r.goldenPearls || []).map(q => `<li>${q}</li>`).join('')}
+                </ul>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button onclick="backToWard()" class="px-6 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
+                  🏥 بازگشت به بخش و انتخاب بیمار بعدی
+                </button>
+                <button onclick="startPatientInterview('${patient?.id}')" class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                  🔄 تمرین مجدد همین بیمار
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const appEl = document.getElementById('app');
+      if (!appEl) return;
+      if (state.screen === 'onboarding') appEl.innerHTML = renderOnboarding();
+      else if (state.screen === 'ward') appEl.innerHTML = renderWard();
+      else if (state.screen === 'exam') appEl.innerHTML = renderExamRoom();
+      else if (state.screen === 'evaluation') appEl.innerHTML = renderEvaluation();
+    }
+
+    // Boot App
+    window.onload = () => {
+      render();
+    };
+  </script>
+</body>
+</html>
